@@ -1,0 +1,831 @@
+/* ==========================================================================
+   glass.css — the liquid glass theme
+   --------------------------------------------------------------------------
+   Loaded last, and deliberately only the surface layer: the layout, the
+   breakpoints and every measured dimension stay where styles.css proved them.
+   What changes here is what light does.
+
+   Glass is only glass when something is moving behind it, so the backdrop is a
+   slow chromatic drift and every panel is a thin translucent pane over it with
+   a bright top edge, a dark bottom edge, and a blur. Nothing in the app is a
+   flat filled rectangle any more.
+
+   Two rules keep it honest:
+
+   1. Blur once per layer, never per element. A button sitting on a frosted
+      panel does not re-frost the backdrop — it only tints the panel. So
+      backdrop-filter lives on the handful of structural surfaces (the bar, the
+      cards, the status strip) and every control, chip and row inside them is a
+      plain translucent fill. That is both the physically right answer and the
+      difference between five blurred layers and sixty.
+
+   2. The paper stays paper. --paper and --ink are what an exported SVG or PNG
+      is drawn on, so the canvas is never tinted, never translucent and never
+      blurred. It gets framed by glass instead.
+   ========================================================================== */
+
+/* Registered so the travelling rim light on the active tab can animate an
+   angle inside a conic gradient. Nothing else depends on it: without
+   @property the ring is simply still. */
+@property --ring-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* Deep and faintly violet, so the colour drifting behind the glass has
+     somewhere dark to read against. */
+  --bg:   #05070d;
+
+  /* These three were solid panel fills. As translucent whites they become the
+     tint on a pane of glass instead — which is most of the theme in three
+     lines, since every surface that used them is now glass untouched. */
+  --bg-2: #ffffff0a;
+  --bg-3: #ffffff14;
+  --bg-4: #ffffff1f;
+
+  /* Borders become rim light. Every hairline in the app already came out of
+     these two, so this is what turns all of them at once. */
+  --line:   #ffffff1c;
+  --line-2: #ffffff30;
+  /* Lifted a little: text has to survive sitting on a bright refraction. */
+  --fg:      #f3f6fc;
+  --fg-dim:  #b6c0d3;
+  --fg-mute: #808ca4;
+
+  /* ---- the glass recipe -------------------------------------------------
+     --g-1 is a pane, brightest along the top where a light would catch it.
+     --g-2 is the same pane brought towards the viewer, --g-3 is it under the
+     cursor, and --g-sunk is a trough — lit from nowhere, for anything you
+     type into or drop things onto. */
+  --g-1:    linear-gradient(157deg, #ffffff1f, #ffffff0a 42%, #ffffff05);
+  --g-2:    linear-gradient(157deg, #ffffff33, #ffffff14 46%, #ffffff0a);
+  --g-3:    linear-gradient(157deg, #ffffff4d, #ffffff1f 46%, #ffffff0f);
+  --g-sunk: linear-gradient(180deg, #00000063, #00000038);
+
+  /* A deeper trough for the two big text wells. --g-sunk is right for a row or
+     an input, but across a full-height editor the drift stops being a wash and
+     starts being visible orbs behind the code. This is dark enough that what
+     arrives is colour without shape. */
+  --g-well: linear-gradient(180deg, #000000a1, #00000085);
+
+  /* The one opaque surface in the recipe, and it exists for the dropdown a
+     <select> opens: that popup is drawn by the browser from the control's own
+     background-color, and a pane made only of gradient leaves background-color
+     transparent — so the list came up in platform white with --fg text on it,
+     invisible bar the one highlighted row. A pane cannot be glass and be a
+     colour the browser can adopt, so this is the compromise: opaque underneath,
+     gradient still on top. */
+  --g-pop: #131a29;
+
+  --g-blur:    blur(28px) saturate(1.9);
+  --g-blur-sm: blur(15px) saturate(1.6);
+
+  /* The pair of hairlines that makes a translucent rectangle read as a pane
+     with thickness rather than as a tinted div. Everything else is optional;
+     these two are the effect. */
+  --g-spec: inset 0 1px 0 #ffffff5c, inset 0 -1px 0 #00000059;
+  --g-lens: inset 0 0 24px -9px #ffffff2e;
+  --g-lift:   0 14px 34px -14px #000000b3, 0 3px 10px -5px #00000080;
+  --g-lift-2: 0 26px 64px -18px #000000cc, 0 5px 16px -7px #0000008c;
+
+  --sh-1: 0 1px 2px #00000059;
+  --sh-2: 0 8px 22px -8px #000000ad;
+  --sh-3: var(--g-lift-2);
+
+  /* Generous curvature: glass with tight corners reads as plastic. */
+  --r-sm: 8px;  --r: 12px;  --r-lg: 18px;  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --ring: 0 0 0 1px #5b8cffc4, 0 0 0 4px #5b8cff33;
+
+  /* The caret a <select> stops drawing once appearance is none. Kept in a token
+     because the hover state has to restate the whole background shorthand to
+     change the pane underneath it, and a second copy of a data URI is a second
+     place to get it wrong. */
+  --caret:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b6c0d3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 9px 6px;
+
+  /* So the dropdown a native <select> opens, the caret in a textarea and the
+     checkbox on the landing all come up dark without being reimplemented. */
+  color-scheme: dark;
+  accent-color: #5b8cff;
+}
+
+::selection { background: #5b8cff54; }
+
+* { scrollbar-color: #ffffff2b transparent; }
+*::-webkit-scrollbar-thumb { background: #ffffff26; }
+*::-webkit-scrollbar-thumb:hover { background: #ffffff45; }
+
+:focus-visible { box-shadow: var(--ring); border-radius: var(--r); }
+/* ---------------- the liquid ---------------------------------------------- */
+
+/* Two layers of orbs on two different periods, drifting against each other, so
+   the pattern they make never repeats inside a session and no panel ever sits
+   over a constant colour. Only transform and opacity animate, which keeps both
+   layers on the compositor — a full-viewport repaint every frame is exactly
+   the sort of thing that would make the whole app feel cheap.
+
+   They are also much stronger than a backdrop normally would be. Seen through
+   28px of blur and a 6%-white pane, anything subtler arrives as grey. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -32vh -26vw;
+  /* styles.css sized its first wash with `height: 78%`, and for an absolutely
+     positioned box an explicit height beats `bottom` — so the inset above only
+     lands once this is handed back. `filter` goes for a better reason: it was a
+     6px blur over the whole viewport, and these gradients fade to transparent
+     already. Blurring a soft thing twice costs a full-screen repaint per frame
+     and looks identical. */
+  height: auto;
+  filter: none;
+  z-index: -2;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+body::before {
+  background-image:
+    radial-gradient(closest-side, #2563ebd6, #2563eb00),
+    radial-gradient(closest-side, #7c3aeda8, #7c3aed00);
+  background-size: 74vw 74vw, 60vw 60vw;
+  background-position: -4vw -14vh, 62vw 54vh;
+  animation: drift-a 34s var(--ease-2) infinite alternate;
+}
+body::after {
+  z-index: -1;
+  background-image:
+    radial-gradient(closest-side, #06b6d4ad, #06b6d400),
+    radial-gradient(closest-side, #e11d7885, #e11d7800);
+  background-size: 58vw 58vw, 50vw 50vw;
+  background-position: 68vw -16vh, 6vw 62vh;
+  animation: drift-b 47s var(--ease-2) infinite alternate;
+}
+@keyframes drift-a {
+  from { transform: translate3d(-3%, -2%, 0) scale(1);    opacity: 1; }
+  to   { transform: translate3d(4%, 3%, 0)   scale(1.14); opacity: .82; }
+}
+@keyframes drift-b {
+  from { transform: translate3d(3%, 2%, 0)   scale(1.1);  opacity: .86; }
+  to   { transform: translate3d(-4%, -3%, 0) scale(1);    opacity: 1; }
+}
+/* ---------------- the bar ------------------------------------------------- */
+
+/* The one surface that is always on screen, so it is the reference the rest of
+   the theme is judged against: no fill of its own beyond a faint pane, and a
+   blur wide enough that the orbs arrive as colour rather than as shapes. */
+.app-bar {
+  background: linear-gradient(#ffffff17, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  border-bottom: 1px solid #ffffff1f;
+  box-shadow: inset 0 1px 0 #ffffff4d, 0 10px 30px -18px #000000d9;
+}
+
+.brand { border-radius: var(--r-pill); transition: background var(--t-2) var(--ease), box-shadow var(--t-2) var(--ease); }
+.brand:hover {
+  background: var(--g-2);
+  border-color: transparent;
+  box-shadow: var(--g-spec);
+}
+.brand:active { background: var(--g-1); }
+
+/* ---------------- tabs ---------------------------------------------------- */
+
+/* A trough with a lozenge sliding along it. The trough is the only sunken thing
+   in the bar, which is what makes the lozenge read as sitting on top of it
+   rather than as a coloured tab. */
+.tabs {
+  position: relative;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--g-sunk);
+  box-shadow: inset 0 1px 2px #00000073, inset 0 -1px 0 #ffffff17;
+}
+
+/* The lozenge itself. glass.js measures the active tab and writes --px/--pw;
+   until it has, .has-pill is absent and the active tab wears its own fill
+   instead, so the bar is never left with nothing marking the current view. */
+.tabs::before {
+  content: '';
+  position: absolute;
+  top: 3px; bottom: 3px;
+  left: var(--px, 3px);
+  width: var(--pw, 0px);
+  border-radius: var(--r-pill);
+  background: var(--g-3);
+  box-shadow: var(--g-spec), var(--g-lens), 0 4px 12px -5px #000000a6;
+  opacity: 0;
+  pointer-events: none;
+  transition: left var(--t-2) var(--ease), width var(--t-2) var(--ease),
+              opacity var(--t-2) var(--ease);
+}
+.tabs.has-pill::before { opacity: 1; }
+/* A light travelling round the rim of the trough. Drawn as a conic gradient
+   clipped to a one-pixel frame by two masks that cancel each other everywhere
+   except the padding — the usual way to get a gradient border without a second
+   element. The angle is the registered property above; where @property is
+   missing `from var(--ring-a)` never resolves, the background is dropped, and
+   the trough is simply unlit. */
+.tabs::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--ring-a),
+    #5b8cff00 0deg, #5b8cff96 46deg, #22d3ee7a 96deg, #a78bfa5c 140deg, #5b8cff00 210deg);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  animation: ringSpin 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes ringSpin { to { --ring-a: 360deg; } }
+
+.tab {
+  z-index: 1;
+  border-radius: var(--r-pill);
+  border-color: transparent;
+  transition: background var(--t-2) var(--ease), color var(--t-2) var(--ease),
+              box-shadow var(--t-2) var(--ease);
+}
+.tab:hover { background: var(--g-1); color: var(--fg); }
+/* The standing fill for a browser with no JS. Identical recipe to the lozenge,
+   so the two are indistinguishable and the upgrade is invisible. */
+.tab.is-active {
+  background: var(--g-3);
+  border-color: transparent;
+  box-shadow: var(--g-spec), var(--g-lens);
+}
+.tabs.has-pill .tab.is-active { background: none; box-shadow: none; }
+
+/* The sliding lozenge already says which tab is current, and saying it twice
+   just adds a line under a rounded thing. */
+.tab::after { display: none; }
+
+.tab-key {
+  border-radius: var(--r-pill);
+  background: #0000005c;
+  border-color: #ffffff1f;
+}
+.tab.is-active .tab-key { color: #cbd9ff; border-color: #ffffff3d; background: #00000042; }
+/* ---------------- controls ------------------------------------------------ */
+
+/* The border these already carry is var(--line-2), which is now a rim light, so
+   every control is most of the way there before this file says anything. What
+   is left is the pane fill, the curvature and the specular. */
+.btn {
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--g-1);
+  box-shadow: var(--g-spec);
+}
+.btn:hover {
+  background: var(--g-2);
+  border-color: #ffffff54;
+  box-shadow: var(--g-spec), var(--g-lift);
+}
+.btn:active {
+  background: var(--g-1);
+  box-shadow: inset 0 2px 6px #00000080;
+}
+
+/* The highlight follows the cursor across the surface. It is painted over the
+   label rather than under it, which is where a reflection on a pane of glass
+   actually is — kept faint enough that the label reads straight through it. The
+   defaults put it top-centre, so a browser running none of this file's JS still
+   gets a lit edge on hover instead of nothing. */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(9rem circle at var(--gx, 50%) var(--gy, -20%),
+                              #ffffff3d, #ffffff00 62%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-2) var(--ease);
+}
+.btn:hover::before { opacity: 1; }
+
+.btn.primary {
+  border-color: #5b8cff7a;
+  color: #e4edff;
+  background: linear-gradient(157deg, #5b8cff5c, #5b8cff29 46%, #22d3ee1f);
+}
+.btn.primary:hover {
+  border-color: #5b8cffb8;
+  background: linear-gradient(157deg, #5b8cff85, #5b8cff42 46%, #22d3ee30);
+  box-shadow: var(--g-spec), 0 10px 26px -10px #5b8cffa6;
+}
+.btn.danger { border-color: #f2606a70; }
+.btn.danger:hover { background: linear-gradient(157deg, #f2606a4d, #f2606a1f); border-color: #f2606ac4; }
+/* A native select paints its own arrow in the platform's grey, which on glass
+   looks like a hole. Drawing our own is the only reason for appearance: none —
+   everything else about the control is left to the browser. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 26px 6px 11px;
+  max-width: 176px;
+  border-radius: var(--r-pill);
+  /* --g-pop rides in the last layer so the popup has an opaque colour to take;
+     see the token. What the closed pill gives up is the orbs drifting through
+     it — the sheen above is unchanged, so it still reads as glass. */
+  background: var(--caret), var(--g-1) var(--g-pop);
+  box-shadow: var(--g-spec);
+  transition: background var(--t-1), border-color var(--t-1), box-shadow var(--t-1);
+}
+select:hover:not(:disabled) { border-color: #ffffff54; background: var(--caret), var(--g-2) var(--g-pop); }
+
+/* The rows in that popup. Chrome, Edge and Firefox all honour a styled option;
+   Safari ignores it and keeps a popup of its own, which is legible either way
+   because it never took the author's colour to begin with. */
+option, optgroup {
+  background-color: var(--g-pop);
+  color: var(--fg);
+}
+/* A group label is a heading, not something you can pick, and browsers italicise
+   it by default — so dim it and straighten it, and the thirty rows of the Symbol
+   menu read as six short lists instead of one long one. Safe to set here because
+   option restates its own colour and so never inherits this one. */
+optgroup { color: var(--fg-mute); font-style: normal; font-weight: 600; }
+/* The placeholder row of each menu ("Load…", "Choose…") is a label, not a
+   choice — the same mute the rest of the app gives secondary text. */
+option[value=""] { color: var(--fg-mute); }
+/* The specular is what says a control responds, so a disabled one has to give it
+   up — otherwise the DFD focus select looks live until you click it and nothing
+   happens. Matches what .btn:disabled already does in styles.css. */
+select:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+/* The bar gives up width in steps — tagline, then select width, then the words
+   in front of them — and a step that arrives even slightly late leaves a window
+   where the row is a few pixels too long and the Download button hangs off the
+   right edge. Measured here: with the tagline gone the row needs 1226px, and the
+   next rung is at 1180.
+   Rather than move three rungs and hope the next theme lands on them, let the
+   two selects shrink. They are the only thing in the bar that can lose width
+   without losing meaning — closed, a select shows one option out of many either
+   way. `min-width: 0` on each level is what makes it possible at all: a flex
+   item's automatic minimum is its min-content size, so without it the chain
+   refuses to compress and the overflow reappears. The floor is a width that
+   still shows a truncated option rather than a sliver. */
+.bar-actions { min-width: 0; }
+.bar-actions .sel { min-width: 0; }
+.bar-actions select { flex: 0 1 auto; min-width: 84px; }
+/* Everything to the left of the actions keeps its measured width, so all of the
+   give comes from the selects and none of it from a wrapped brand. */
+.app-bar > .brand,
+.app-bar > .tabs { flex: 0 0 auto; }
+
+/* Anything you type into is a trough, not a pane: lit from nowhere, so the
+   caret and the text sit in it rather than on it. */
+textarea,
+input[type=text] {
+  background: var(--g-sunk);
+  box-shadow: inset 0 1px 3px #00000073;
+}
+.tree-filter { border-radius: var(--r-pill); background: var(--g-sunk); }
+
+kbd {
+  border-radius: var(--r-sm);
+  background: var(--g-2);
+  border-color: #ffffff33;
+  border-bottom-color: #00000080;
+  box-shadow: inset 0 1px 0 #ffffff45;
+}
+.chip { background: var(--g-1); border-color: #ffffff2b; box-shadow: inset 0 1px 0 #ffffff2e; }
+/* ---------------- the code and algorithm cards ---------------------------- */
+
+/* Both views were edge-to-edge. Insetting them is what turns the editor from a
+   region of the page into an object floating over the drift — and the drift has
+   to be visible around a pane or none of this reads as glass. */
+#view-code,
+#view-algo { padding: 12px; }
+
+/* The card is two siblings with no wrapper, so each carries the half of the
+   rounding on its own side. */
+.pane-head {
+  padding: 13px 18px 11px;
+  border-bottom: 1px solid #ffffff1c;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: linear-gradient(#ffffff1f, #ffffff0d);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 0 #ffffff54;
+}
+.pane-head h2 { color: var(--fg); }
+
+.editor-wrap {
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  overflow: hidden;
+  background: var(--g-well);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 4px #00000080, inset 0 -1px 0 #ffffff1c, var(--g-lift);
+}
+.gutter {
+  background: #00000042;
+  border-right: 1px solid #ffffff14;
+}
+/* ---------------- flowchart ----------------------------------------------- */
+
+.flow-shell { padding: 12px; gap: 12px; }
+
+/* Rims are inset shadows rather than borders throughout the rest of this file.
+   A shadow costs nothing in layout, and .flow-main is an ancestor of the canvas
+   whose box render.js measures every time the diagram is rebuilt. */
+.flow-main {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(#ffffff14, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-spec), inset 0 0 0 1px #ffffff1c, var(--g-lift);
+}
+
+/* Strips inside a frosted card must not frost again — the card behind them has
+   already done it, and a second pass only greys what it blurs. Both keep their
+   hairline and give up their fill. */
+.flow-toolbar {
+  background: none;
+  border-bottom: 1px solid #ffffff1c;
+}
+.flow-toolbar .sep { background: #ffffff2b; }
+.flow-tip {
+  background: none;
+  border-top: 1px solid #ffffff1c;
+}
+
+/* .canvas is deliberately absent from this file. It is --paper because an
+   exported SVG or PNG is drawn on it and has to match what was on screen, so it
+   takes no tint, no blur, and — because render.js reads its border box while the
+   svg fills its padding box — no border and no padding either. It gets framed
+   by the card around it instead. */
+
+.side {
+  border-left: 0;
+  border-radius: var(--r-lg);
+  background: linear-gradient(#ffffff14, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-spec), inset 0 0 0 1px #ffffff1c, var(--g-lift);
+}
+/* Scoped to the flow view on purpose. Unscoped, `overflow` here would land on
+   .side.proj-side too — equal specificity, later sheet — and quietly take the
+   scrollbar off the project details panel. */
+#view-flow .side { overflow: hidden; }
+
+.side-tabs { border-bottom: 1px solid #ffffff1c; }
+.side-tab:hover { background: #ffffff0f; }
+.side-tab.is-active { background: linear-gradient(#ffffff1f, #ffffff05); }
+/* ---------------- inspector internals ------------------------------------- */
+
+/* The troughs in here — .kv, .roll, .peek, .algo — were already translucent
+   black over a solid panel, so against glass they go on reading as recesses
+   with no help from this file. Only the four opaque fills are restated. */
+
+.pal-item {
+  background: var(--g-1);
+  border-color: #ffffff1f;
+  box-shadow: inset 0 1px 0 #ffffff2e;
+}
+.pal-item:hover {
+  background: var(--g-3);
+  border-color: #5b8cffa6;
+  box-shadow: var(--g-spec), var(--g-lift);
+}
+.pal-item.is-current {
+  background: linear-gradient(157deg, #5eead43d, #5eead414);
+  border-color: #5eead48c;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+
+.prow.is-sel {
+  background: linear-gradient(90deg, #5b8cff45, #5b8cff14 72%, #5b8cff00);
+  border-left-color: var(--accent);
+}
+.dfd-lvl.is-active {
+  background: linear-gradient(157deg, #5b8cff5c, #5b8cff29);
+  border-color: #5b8cffb3;
+  color: #e4edff;
+}
+
+/* ---------------- project -------------------------------------------------- */
+
+.proj-shell { padding: 12px; gap: 12px; }
+
+/* The details panel is not in this list: it carries .side as well, so it was
+   already given the card recipe above — and keeps the overflow-y: auto that
+   makes it scroll. */
+.proj-tree,
+.proj-main {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(#ffffff14, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-spec), inset 0 0 0 1px #ffffff1c, var(--g-lift);
+}
+.proj-tree { border-right: 0; }
+
+.up-row { border-bottom: 1px solid #ffffff1c; }
+/* You drop files into it, so it is a trough like everything else you put things
+   into — and the dashed rim stays, because that is what says "drop here". */
+.drop {
+  border-color: #ffffff3d;
+  background: var(--g-sunk);
+  box-shadow: inset 0 1px 4px #00000073;
+}
+
+/* ---------------- status and toast ---------------------------------------- */
+
+.status {
+  background: linear-gradient(#ffffff0f, #ffffff05);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  border-top: 1px solid #ffffff1f;
+  box-shadow: inset 0 1px 0 #ffffff3d;
+}
+
+/* The one floating object in the app, so it gets the thickest glass: a wider
+   blur and the deeper of the two lifts. It is a direct child of <body> for a
+   reason — nothing above it may take a filter or a transform, or its fixed
+   position would start resolving against that ancestor instead of the
+   viewport. Nothing in this file gives body either. */
+.toast {
+  border-color: #ffffff3d;
+  border-radius: var(--r-pill);
+  background: linear-gradient(157deg, #ffffff30, #ffffff14);
+  backdrop-filter: blur(32px) saturate(1.9);
+  -webkit-backdrop-filter: blur(32px) saturate(1.9);
+  box-shadow: var(--g-spec), var(--g-lift-2);
+}
+/* ---------------- the landing --------------------------------------------- */
+
+/* The landing stays opaque. It sits at z-index 60 over a fully mounted app, and
+   frosting it instead would mean a viewport-sized backdrop-filter recomputed on
+   every frame the orbs move — the most expensive thing in the whole theme, to
+   show a blurred copy of an app nobody is looking at yet.
+
+   So it gets its own drift instead: the same two keyframes, its own pair of
+   layers. Fixed rather than absolute, so they stay put while the page scrolls
+   past them, and negative z-index inside the stacking context .landing already
+   forms puts them over its background and under its content. */
+.landing { background: #05070d; }
+.landing::before,
+.landing::after {
+  content: '';
+  position: fixed;
+  inset: -30vh -24vw;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+.landing::before {
+  background-image:
+    radial-gradient(closest-side, #2563eb87, #2563eb00),
+    radial-gradient(closest-side, #7c3aed61, #7c3aed00);
+  background-size: 78vw 78vw, 62vw 62vw;
+  background-position: -8vw -18vh, 66vw 58vh;
+  animation: drift-a 34s var(--ease-2) infinite alternate;
+}
+.landing::after {
+  background-image:
+    radial-gradient(closest-side, #06b6d466, #06b6d400),
+    radial-gradient(closest-side, #e11d784f, #e11d7800);
+  background-size: 60vw 60vw, 52vw 52vw;
+  background-position: 72vw -20vh, 2vw 66vh;
+  animation: drift-b 47s var(--ease-2) infinite alternate;
+}
+/* Three blurred layers on the whole page — the bar once it sticks, the hero
+   showpiece, and the closing band. The cards and chips inside them are tint and
+   rim only, for the same reason the app's chips are. */
+.lp-bar.is-stuck {
+  background: linear-gradient(#ffffff14, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  border-bottom-color: #ffffff1f;
+  box-shadow: inset 0 1px 0 #ffffff3d;
+}
+.lp-nav a { border-radius: var(--r-pill); }
+.lp-nav a:hover { background: var(--g-1); }
+
+.lp-btn {
+  border-radius: var(--r-pill);
+  background: var(--g-1);
+  box-shadow: var(--g-spec);
+}
+.lp-btn:hover {
+  border-color: #ffffff5c;
+  background: var(--g-2);
+  box-shadow: var(--g-spec), var(--g-lift);
+}
+.lp-btn.sm { border-radius: var(--r-pill); }
+/* The one thing on either page that is not glass. A call to action you can see
+   through is a call to action nobody presses. */
+.lp-btn.go { box-shadow: inset 0 1px 0 #ffffff8c, 0 12px 34px -10px #3b82f6c9; }
+.lp-btn.go:hover { box-shadow: inset 0 1px 0 #ffffff8c, 0 18px 44px -10px #3b82f6e6; }
+
+/* Over a light band the bar has to invert or it disappears: white-tinted glass
+   on #fbfbfd is nothing but a blur. Same frosted recipe, opposite polarity, and
+   the gradient-filled wordmark goes back to solid ink because a blue-to-cyan
+   clip on white is the one place that trick fails. js/landing.js adds the class
+   while any .lp-light section is under the bar; both classes coexist, so this
+   block comes after .is-stuck and wins on order rather than on weight. */
+.lp-bar.on-light {
+  background: linear-gradient(#ffffffed, #ffffffdb);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  border-bottom-color: #0000001a;
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 26px -14px #10192866;
+  color: #14192a;
+}
+.lp-bar.on-light .lp-logo b {
+  background: none;
+  -webkit-text-fill-color: #14192a;
+  color: #14192a;
+}
+.lp-bar.on-light .lp-logo i { color: #6b7688; }
+.lp-bar.on-light .brand-mark { color: #2b57d4; }
+.lp-bar.on-light .lp-nav a { color: #4a5568; }
+.lp-bar.on-light .lp-nav a:hover { color: #14192a; background: #10192814; }
+
+.lp-quote { border-top-color: #ffffff1f; }
+.lp-plus { border-color: #ffffff2b; box-shadow: inset 0 1px 0 #ffffff1f; }
+.lp-foot-col.keys kbd { background: var(--g-2); border-color: #ffffff33; border-bottom-color: #00000080; }
+
+.lp-show {
+  border-color: #ffffff26;
+  background: linear-gradient(#ffffff1a, #ffffff08);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-spec), var(--g-lift-2);
+}
+.lp-pane {
+  border-color: #ffffff1c;
+  background: var(--g-well);
+  box-shadow: inset 0 1px 3px #00000073;
+}
+.lp-pane-h { background: #ffffff12; border-bottom-color: #ffffff17; }
+
+.lp-card {
+  border-color: #ffffff1f;
+  background: var(--g-1);
+  box-shadow: var(--g-spec);
+}
+.lp-card:hover { border-color: #ffffff3d; box-shadow: var(--g-spec), var(--g-lift); }
+.lp-ico { border-radius: var(--r); background: var(--g-2); border-color: #ffffff2b; box-shadow: inset 0 1px 0 #ffffff38; }
+
+.lp-sym { background: var(--g-1); border-color: #ffffff1c; box-shadow: inset 0 1px 0 #ffffff26; }
+.lp-keys kbd { background: var(--g-2); border-color: #ffffff33; border-bottom-color: #00000080; }
+
+.lp-band {
+  border-color: #ffffff26;
+  background:
+    radial-gradient(70% 130% at 12% 0%, #1d4ed85c, #1d4ed800 66%),
+    radial-gradient(60% 120% at 90% 100%, #0e749054, #0e749000 64%),
+    linear-gradient(#ffffff17, #ffffff0a);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-spec), var(--g-lift-2);
+}
+/* ---------------- reduced motion ------------------------------------------ */
+
+/* styles.css already clamps every animation on the page to one .001s pass, which
+   lands each of these on its final frame — a perfectly good still. These four are
+   named anyway because a clamped animation is still an animation: it keeps its
+   layer promoted and its property animated. Dropping the name removes them
+   outright, and these are the two largest painted surfaces in the app. */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  .landing::before,
+  .landing::after { animation: none; transform: none; will-change: auto; }
+  .tabs::after { animation: none; }
+}
+
+/* ---------------- narrow screens ------------------------------------------ */
+
+/* styles.css hides the tagline at 1340px, measured against a bar that needed
+   1411px. Capsule selects and the padding round the tab trough took that to
+   1425px, so the first rung of its ladder now arrives 90px too late and the
+   Download button spends that range clipped off the right edge. Corrected here
+   rather than there because this file is what widened the bar — styles.css on
+   its own is still measured correctly for the theme it was written against.
+   Every rung below this one still has the room it was given. */
+@media (max-width: 1432px) {
+  .brand-sub { display: none; }
+}
+
+/* The inset that makes a card float is the first thing to give back when there
+   is no width to spare — below this the frame is costing more than it says. */
+@media (max-width: 720px) {
+  #view-code,
+  #view-algo { padding: 8px; }
+  .flow-shell,
+  .proj-shell { padding: 8px; gap: 8px; }
+}
+@media (max-width: 560px) {
+  #view-code,
+  #view-algo { padding: 0; }
+  .flow-shell,
+  .proj-shell { padding: 0; gap: 1px; }
+  .pane-head,
+  .editor-wrap,
+  .flow-main,
+  .side,
+  .proj-tree,
+  .proj-main { border-radius: 0; }
+
+  /* A phone cannot hold the brand and four tabs on one line: the trough alone is
+     438px. Below this it takes a row of its own and the tabs divide it, so the
+     row fits by construction instead of by arithmetic — nothing to re-measure
+     when a fifth tab or a longer word arrives. The lozenge is unaffected: it is
+     positioned from whatever offsetLeft/offsetWidth the active tab reports, and
+     glass.js re-measures on any resize of the trough. */
+  .app-bar > .tabs { flex: 0 0 100%; order: 2; }
+  .tab { flex: 1 1 0; min-width: 0; justify-content: center; padding: 7px 6px; }
+  /* The 1-4 shortcuts the keys advertise need a keyboard, which is the one thing
+     a screen this wide implies there isn't. */
+  .tab-key { display: none; }
+  .bar-actions { order: 3; }
+}
+
+/* ── The list a <select> opens ──────────────────────────────────────────────
+   Built in the page by js/dropdown.js rather than by the browser, because the
+   browser's own list is drawn outside the page: it adopts the control's
+   background-color, ignores most of what an <option> is told, and cannot be
+   inspected or screenshotted from in here. This one is a <div>, so it simply
+   obeys the theme. The option/optgroup rules above stay as the floor for
+   anyone running with JavaScript off. */
+.dd-pop {
+  position: fixed;
+  z-index: 70;              /* over the bar, the panes, and the landing at 60 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  /* Opaque underneath for the same reason --g-pop exists: a list you read
+     through is a list you misread. The gradient still sits on top of it. */
+  background: var(--g-1) var(--g-pop);
+  backdrop-filter: var(--g-blur-sm);
+  -webkit-backdrop-filter: var(--g-blur-sm);
+  box-shadow: var(--g-spec), var(--g-lift-2);
+  animation: dd-in var(--t-1) var(--ease) both;
+}
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
+
+.dd-row {
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  color: var(--fg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-1), color var(--t-1);
+}
+/* An option that belongs to a group, indented under its heading. */
+.dd-row.is-sub { padding-left: 20px; }
+/* The placeholder row of each menu ("Load…", "Choose…") is a label, not a
+   choice — so it gets the mute the rest of the app gives secondary text. */
+.dd-row.is-ph { color: var(--fg-mute); }
+/* Hover and the keyboard's cursor are the same state to the eye; there is only
+   ever one of each, and if they land on the same row it reads as one. */
+.dd-row:hover, .dd-row.is-at { background: var(--g-2); color: #fff; }
+.dd-row.is-on { background: var(--g-3); color: #fff; font-weight: 600; }
+.dd-row[aria-disabled="true"] {
+  opacity: .45;
+  cursor: default;
+  background: none;
+}
+
+/* An <optgroup>'s label: a heading, not something you can pick. Small caps and
+   muted, so the thirty rows of the Symbol menu read as six short lists. */
+.dd-head {
+  padding: 9px 10px 4px;
+  color: var(--fg-mute);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.dd-head:first-child { padding-top: 3px; }
+
+/* The pill is the trigger now, so it should look held down while its list is
+   up — matching :hover, which the pointer has usually just left. */
+select[aria-expanded="true"] {
+  border-color: #ffffff54;
+  background: var(--caret), var(--g-2) var(--g-pop);
+}

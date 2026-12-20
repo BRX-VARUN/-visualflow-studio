@@ -1,0 +1,1492 @@
+/* ==========================================================================
+   VisualFlow Studio — landing page
+   A fixed overlay that sits on top of the finished app rather than replacing
+   it: the app stays mounted and measured underneath, so entering it is a fade,
+   not a boot. Tokens come from styles.css.
+   ========================================================================== */
+
+.landing {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #080b11;
+  opacity: 1;
+  /* The nav jumps inside this container, not the window, so both of these have
+     to live here. The padding is the sticky bar's 60px plus air, without which
+     an anchor would park the heading it targets underneath the bar. */
+  scroll-padding-top: 78px;
+  scroll-behavior: smooth;
+  transition: opacity var(--t-3) var(--ease), transform var(--t-3) var(--ease);
+}
+
+/* Leaving: the page lifts very slightly towards the viewer as it dissolves, so
+   it reads as "stepping through" rather than "a panel disappeared". */
+body.app-on .landing {
+  opacity: 0;
+  transform: scale(1.015);
+  pointer-events: none;
+}
+body.app-on .landing.is-gone { display: none; }
+
+/* The app itself settles in behind it. */
+.app-bar, .stage, .status { transition: filter var(--t-3) var(--ease); }
+body:not(.app-on) .app-bar,
+body:not(.app-on) .stage,
+body:not(.app-on) .status { filter: saturate(.7) brightness(.85); }
+
+/* ---------------- backdrop ---------------------------------------------- */
+
+.lp-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+.lp-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .5;
+  will-change: transform;
+}
+.lp-blob.b1 { width: 46vw; height: 46vw; left: -8vw;  top: -12vw; background: #1d4ed8; animation: float1 22s var(--ease-2) infinite alternate; }
+.lp-blob.b2 { width: 38vw; height: 38vw; right: -6vw; top: 2vw;   background: #0e7490; animation: float2 27s var(--ease-2) infinite alternate; }
+.lp-blob.b3 { width: 34vw; height: 34vw; left: 32vw;  top: 40vw;  background: #6d28d9; opacity: .34; animation: float3 31s var(--ease-2) infinite alternate; }
+
+@keyframes float1 { to { transform: translate3d(7vw, 5vw, 0) scale(1.15); } }
+@keyframes float2 { to { transform: translate3d(-6vw, 8vw, 0) scale(1.1); } }
+@keyframes float3 { to { transform: translate3d(4vw, -7vw, 0) scale(1.2); } }
+
+/* The same dotted grid the flowchart canvas draws on, inverted. It ties the
+   marketing surface to the tool it is selling. */
+.lp-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(#ffffff0f 1px, transparent 1px),
+    radial-gradient(#ffffff08 1px, transparent 1px);
+  background-size: 46px 46px, 46px 46px;
+  background-position: 0 0, 23px 23px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, #0000 78%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, #000 20%, #0000 78%);
+  pointer-events: none;
+}
+/* Darkens the lower half so long-form text further down never fights the blobs. */
+.lp-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#080b1100 0%, #080b11a8 52%, #080b11 88%);
+  pointer-events: none;
+}
+
+/* ---------------- shell -------------------------------------------------- */
+
+.lp-shell { position: relative; z-index: 1; }
+.lp-wrap  { width: min(1180px, 100% - 44px); margin-inline: auto; }
+
+/* ---------------- utility strip ------------------------------------------ */
+
+/* Above the nav, and it scrolls away with the page: these are the facts that
+   decide whether to keep reading, and once you have kept reading you are done
+   with them. Only the nav is worth 60px of permanent screen. */
+.lp-util {
+  position: relative;
+  z-index: 6;
+  height: 34px;
+  border-bottom: 1px solid #ffffff0a;
+  font-size: 11.5px;
+  color: var(--fg-mute);
+}
+.lp-util .lp-wrap { display: flex; align-items: center; gap: 18px; height: 100%; }
+.lp-util-i { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.lp-util-sp { flex: 1 1 auto; }
+.lp-util .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 3px #5eead42b;
+  animation: breathe 3.4s var(--ease-2) infinite;
+}
+/* The second and third items are nice-to-know, so they are the first to go. */
+@media (max-width: 760px) { .lp-util-far { display: none; } }
+@media (max-width: 520px) { .lp-util-i + .lp-util-i { display: none; } }
+
+/* ---------------- top bar ------------------------------------------------ */
+
+.lp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #0a0d1400;
+  border-bottom: 1px solid transparent;
+  transition: background var(--t-2) var(--ease), border-color var(--t-2) var(--ease),
+              backdrop-filter var(--t-2) var(--ease);
+}
+/* Frosts only once the hero has scrolled behind it — a bar that is already
+   opaque at the top of the page makes the hero feel shorter than it is. */
+.lp-bar.is-stuck {
+  background: #0a0d14cc;
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom-color: #ffffff12;
+}
+.lp-bar .lp-wrap { display: flex; align-items: center; gap: 18px; }
+
+.lp-logo {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+.lp-logo b {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.lp-logo i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+}
+/* The top nav has moved to the right-side scroll-driven flowchart rail;
+   push the primary header action button smoothly to the right edge. */
+.lp-bar .lp-btn { margin-left: auto; }
+
+/* ---------------- right-side scroll-driven flowchart nav ----------------- */
+
+.lp-flownav {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 132px;
+  padding: 18px 8px;
+  pointer-events: none;
+  transition: opacity var(--t-2) var(--ease);
+}
+.lp-flownav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #0b1120b8, #0f172a99 50%, #0b1120b8);
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  border: 1px solid #ffffff1c;
+  box-shadow: 0 22px 48px -18px #000000cc, inset 0 1px 0 #ffffff24;
+  transition: background var(--t-2) var(--ease), border-color var(--t-2) var(--ease), box-shadow var(--t-2) var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+.lp-flownav.on-light::before {
+  background: linear-gradient(180deg, #ffffffd6, #f8fafccc 50%, #ffffffd6);
+  border-color: #14192a1a;
+  box-shadow: 0 18px 40px -16px #1019283b, inset 0 1px 0 #ffffff;
+}
+body.app-on .lp-flownav { opacity: 0; pointer-events: none; }
+
+.lp-flow-spine {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  bottom: 28px;
+  width: 3px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.lp-flow-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: #ffffff24;
+  transition: background var(--t-2) var(--ease);
+}
+.lp-flownav.on-light .lp-flow-track { background: #14192a22; }
+.lp-flow-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--fill-h, 0px);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #60a5fa, #22d3ee 65%, #a78bfa);
+  box-shadow: 0 0 calc(10px + var(--vel, 0) * 14px) #22d3ee99;
+}
+.lp-flow-pulse {
+  position: absolute;
+  left: -0.5px;
+  top: 0;
+  width: 4px;
+  height: var(--fill-h, 0px);
+  border-radius: 4px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 8px,
+    #ffffffdd 10px,
+    #67e8f9 14px,
+    transparent 16px
+  );
+  background-size: 4px 28px;
+  opacity: calc(0.45 + var(--vel, 0) * 0.55);
+  animation: lpFlowStream 1.15s linear infinite;
+}
+.lp-flownav.dir-up .lp-flow-pulse {
+  animation-direction: reverse;
+}
+@keyframes lpFlowStream {
+  from { background-position: 0 0; }
+  to   { background-position: 0 28px; }
+}
+
+/* Dynamic kinetic laser execution tracer riding smoothly along the flowchart path */
+.lp-flow-ptr {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  transform: translate3d(0, var(--ptr-y, 24px), 0) translateY(-50%);
+  pointer-events: none;
+  z-index: 4;
+  color: #38bdf8;
+  filter: drop-shadow(0 0 calc(8px + var(--vel, 0) * 10px) #22d3eecc);
+}
+.lp-ptr-ring {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #22d3eeaa;
+  transform: translate(-50%, -50%) scale(1);
+  animation: lpPtrPulse 2.1s cubic-bezier(.22, .61, .36, 1) infinite;
+}
+@keyframes lpPtrPulse {
+  0%   { transform: translate(-50%, -50%) scale(.75); opacity: .9; }
+  75%  { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+}
+.lp-ptr-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #ffffff, #38bdf8 55%, #3b82f6);
+  box-shadow: 0 0 0 3px #22d3ee38, 0 0 12px #22d3eed9;
+}
+.lp-ptr-beam {
+  width: calc(9px + var(--vel, 0) * 7px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #38bdf8, #22d3ee33);
+  transition: opacity var(--t-1);
+}
+.lp-ptr-arrow {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateY(-50%);
+  transition: transform .2s var(--ease);
+}
+.lp-flow-ptr.is-up .lp-ptr-arrow { transform: translateY(-50%) rotate(180deg); }
+.lp-flownav.on-light .lp-flow-ptr,
+.lp-flow-ptr.on-light {
+  color: #2563eb;
+  filter: drop-shadow(0 0 7px #3b82f688);
+}
+.lp-flownav.on-light .lp-ptr-dot,
+.lp-flow-ptr.on-light .lp-ptr-dot {
+  background: radial-gradient(circle at 32% 32%, #ffffff, #3b82f6 58%, #1d4ed8);
+  box-shadow: 0 0 0 3px #3b82f62b, 0 0 10px #2563eb99;
+}
+.lp-flow-ptr.on-light .lp-ptr-ring { border-color: #2563eb88; }
+.lp-flow-ptr.on-light .lp-ptr-beam { background: linear-gradient(90deg, #2563eb, #3b82f622); }
+
+.lp-fnode {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 116px;
+  height: 38px;
+  text-decoration: none;
+  pointer-events: auto;
+  transform-origin: center center;
+  transform: translate3d(var(--fshift, 0px), 0, 0) scale(var(--fscale, 0.76));
+  will-change: transform;
+  outline: none;
+}
+.lp-fnode[data-shape="decision"] { width: 118px; height: 46px; }
+
+/* Downward directed connector arrowhead between sequential symbols */
+.lp-fnode:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #94a3b888;
+  border-bottom: 2px solid #94a3b888;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+  transition: border-color var(--t-2) var(--ease), filter var(--t-2) var(--ease);
+}
+.lp-fnode.is-passed:not(:last-child)::after,
+.lp-fnode.is-active:not(:last-child)::after {
+  border-color: #38bdf8;
+  filter: drop-shadow(0 0 4px #22d3ee99);
+}
+.lp-fnode.on-light:not(:last-child)::after { border-color: #1e293b55; }
+.lp-fnode.on-light.is-passed:not(:last-child)::after,
+.lp-fnode.on-light.is-active:not(:last-child)::after { border-color: #2563eb; }
+
+/* Click activation energy burst */
+.lp-fnode.is-burst .lp-fshape::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 18px;
+  border: 2px solid #38bdf8;
+  animation: lpNodeBurst .52s var(--ease-2) forwards;
+  pointer-events: none;
+}
+@keyframes lpNodeBurst {
+  from { transform: scale(.92); opacity: .95; }
+  to   { transform: scale(1.38); opacity: 0; }
+}
+
+.lp-fshape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.lp-fshape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lp-fshape .sh-fill {
+  fill: #0b1324e6;
+  stroke: #ffffff44;
+  stroke-width: 1.4;
+  transition: fill var(--t-2) var(--ease), stroke var(--t-2) var(--ease), filter var(--t-2) var(--ease);
+}
+.lp-fshape .sh-bar {
+  stroke: #ffffff4a;
+  stroke-width: 1.4;
+  transition: stroke var(--t-2) var(--ease);
+}
+.lp-fidx {
+  position: absolute;
+  top: 2px;
+  left: 11px;
+  z-index: 2;
+  font: 700 7.5px/1 var(--mono);
+  letter-spacing: .04em;
+  color: #67e8f9;
+  opacity: calc(0.28 + var(--focus, 0) * 0.72);
+  pointer-events: none;
+  transition: color var(--t-2) var(--ease);
+}
+.lp-fnode[data-shape="decision"] .lp-fidx {
+  left: 50%;
+  top: 7px;
+  transform: translateX(-50%);
+}
+.lp-fnode[data-shape="subroutine"] .lp-fidx { left: 19px; }
+.lp-fnode[data-shape="io"] .lp-fidx { left: 17px; }
+
+.lp-flbl {
+  position: relative;
+  z-index: 1;
+  padding: 2px 12px 0;
+  font: 600 10.5px/1.1 var(--sans);
+  letter-spacing: .01em;
+  color: #cbd5e1;
+  white-space: nowrap;
+  text-align: center;
+  transition: color var(--t-2) var(--ease), text-shadow var(--t-2) var(--ease);
+}
+.lp-fnode[data-shape="decision"] .lp-flbl { padding-top: 5px; font-size: 9.8px; }
+
+/* Hover & active magnetic bloom */
+.lp-fnode:hover .sh-fill,
+.lp-fnode:focus-visible .sh-fill {
+  stroke: #60a5fa;
+  fill: #152544f2;
+  filter: drop-shadow(0 4px 12px #3b82f655);
+}
+.lp-fnode:hover .lp-flbl,
+.lp-fnode:focus-visible .lp-flbl { color: #ffffff; }
+
+.lp-fnode.is-passed .sh-fill {
+  stroke: #38bdf86b;
+}
+
+.lp-fnode.is-active .sh-fill {
+  fill: #13284ff5;
+  stroke: #22d3ee;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px #22d3ee66) drop-shadow(0 8px 18px #3b82f666);
+}
+.lp-fnode.is-active .sh-bar { stroke: #67e8f9; }
+.lp-fnode.is-active .lp-fidx { color: #a5f3fc; }
+.lp-fnode.is-active .lp-flbl {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 1px 8px #22d3ee55;
+}
+
+/* Adaptive styling when node sits over light bands (.lp-light) */
+.lp-fnode.on-light .sh-fill {
+  fill: #fffffff2;
+  stroke: #14192a47;
+  filter: drop-shadow(0 3px 10px #1019281c);
+}
+.lp-fnode.on-light .sh-bar { stroke: #14192a44; }
+.lp-fnode.on-light .lp-fidx { color: #2563eb; }
+.lp-fnode.on-light .lp-flbl { color: #334155; }
+.lp-fnode.on-light:hover .sh-fill,
+.lp-fnode.on-light:focus-visible .sh-fill {
+  stroke: #2563eb;
+  fill: #eff6fffa;
+}
+.lp-fnode.on-light:hover .lp-flbl { color: #0f172a; }
+.lp-fnode.on-light.is-active .sh-fill {
+  fill: #1d4ed8;
+  stroke: #38bdf8;
+  stroke-width: 2;
+  filter: drop-shadow(0 6px 16px #2563eb66);
+}
+.lp-fnode.on-light.is-active .sh-bar { stroke: #93c5fd; }
+.lp-fnode.on-light.is-active .lp-fidx { color: #bfdbfe; }
+.lp-fnode.on-light.is-active .lp-flbl { color: #ffffff; text-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-flow-pulse, .lp-ptr-ring { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .lp-flownav { right: 6px; width: 100px; gap: 16px; padding: 12px 4px; }
+  .lp-flow-ptr { left: -6px; }
+  .lp-fnode { width: 90px; height: 32px; }
+  .lp-fnode[data-shape="decision"] { width: 92px; height: 38px; }
+  .lp-fidx { display: none; }
+  .lp-flbl { font-size: 9px; padding: 0 8px; }
+  .lp-fnode[data-shape="decision"] .lp-flbl { padding-top: 0; font-size: 8.5px; }
+}
+
+/* ---------------- buttons ------------------------------------------------ */
+
+.lp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 19px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: #ffffff0a;
+  color: var(--fg);
+  font: 600 14px/1 var(--sans);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--t-1) var(--ease), border-color var(--t-1),
+              background var(--t-1), box-shadow var(--t-2) var(--ease);
+}
+.lp-btn:hover { transform: translateY(-2px); border-color: #5b8cff66; background: #ffffff12; }
+.lp-btn:active { transform: translateY(0); transition-duration: .05s; }
+.lp-btn.sm { padding: 8px 14px; font-size: 13px; border-radius: var(--r); }
+
+.lp-btn.go {
+  border-color: #5b8cff00;
+  background: var(--grad);
+  color: #08111f;
+  box-shadow: 0 10px 30px -10px #3b82f6b8;
+}
+.lp-btn.go:hover { box-shadow: 0 16px 40px -10px #3b82f6d9; background: var(--grad); }
+
+/* A light sweeps across the primary CTA on hover. Pure decoration, and it is
+   why the button needs overflow:hidden. */
+.lp-btn.go::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  background: linear-gradient(90deg, #fff0, #ffffff5c, #fff0);
+  transform: skewX(-18deg);
+}
+.lp-btn.go:hover::after { animation: shine .72s var(--ease-2); }
+@keyframes shine { to { left: 130%; } }
+
+/* ---------------- hero --------------------------------------------------- */
+
+/* Type-led: no picture beside the words. The headline gets the full column and
+   the product shot goes underneath at full width, which is both the stronger
+   read and the only way an 82px display size fits without shredding. */
+.lp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 46px;
+  padding: 60px 0 80px;
+}
+@media (max-width: 1000px) { .lp-hero { gap: 34px; padding: 40px 0 58px; } }
+
+/* The label and the promise on one line above the headline. The em dash rule
+   after it is drawn, not typed, so it can stretch to whatever the line leaves. */
+.lp-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 700 12px/1 var(--sans);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lp-eyebrow span {
+  position: relative;
+  padding-left: 14px;
+  color: var(--fg-dim);
+  letter-spacing: .09em;
+}
+.lp-eyebrow span::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 6px;
+  height: 1px;
+  background: currentColor;
+  opacity: .6;
+}
+
+.lp-hero h1 {
+  margin: 20px 0 0;
+  max-width: 19ch;
+  font-family: var(--display);
+  font-size: clamp(36px, 6.4vw, 82px);
+  line-height: .99;
+  letter-spacing: -2.4px;
+  font-weight: 700;
+}
+.lp-hero h1 span {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.lp-lede {
+  margin: 22px 0 0;
+  max-width: 58ch;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.6;
+  color: var(--fg-dim);
+}
+.lp-lede b { color: var(--fg); font-weight: 600; }
+
+/* Three claims in a row under the sentence, each checkable in the first ten
+   seconds of using the thing. A hairline above each rather than a box: they are
+   a caption on the headline, not three more cards. */
+.lp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 34px;
+  margin: 30px 0 0;
+}
+.lp-facts div { flex: 0 1 auto; min-width: 0; padding-top: 11px; border-top: 1px solid var(--line-2); }
+.lp-facts dt {
+  font: 700 13px/1 var(--sans);
+  letter-spacing: .01em;
+  color: var(--fg);
+}
+.lp-facts dd { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--fg-mute); }
+
+.lp-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.lp-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 26px;
+  font-size: 12px;
+  color: var(--fg-mute);
+}
+.lp-keys kbd {
+  padding: 3px 7px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #ffffff0a;
+  font: 600 11px/1.35 var(--mono);
+  color: var(--fg-dim);
+}
+
+/* ---------------- hero showpiece ----------------------------------------- */
+
+/* Three panes on one 9s loop: code types itself, the flowchart draws from that
+   code, then the algorithm text appears — the product's whole premise, running
+   without anyone touching it. Timings are per-element animation-delays against
+   the single `loop` duration, so the three panes can never drift apart. */
+.lp-show {
+  position: relative;
+  border: 1px solid #ffffff14;
+  border-radius: var(--r-xl);
+  background: linear-gradient(#131a28f2, #0d121cf2);
+  box-shadow: var(--sh-3), inset 0 1px 0 #ffffff0f;
+  padding: 13px;
+  overflow: hidden;
+}
+/* A slow conic sheen wandering behind the glass. */
+.lp-show::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, #5b8cff00, #5b8cff26, #22d3ee1f, #a78bfa1a, #5b8cff00);
+  animation: sheen 17s linear infinite;
+  pointer-events: none;
+}
+@keyframes sheen { to { transform: rotate(1turn); } }
+
+.lp-show-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  grid-template-rows: auto auto;
+  gap: 11px;
+}
+
+.lp-pane {
+  border: 1px solid #ffffff12;
+  border-radius: var(--r-lg);
+  background: #0b101a99;
+  overflow: hidden;
+  min-width: 0;
+}
+.lp-pane.code { grid-column: 1; grid-row: 1; }
+.lp-pane.algo { grid-column: 1; grid-row: 2; }
+.lp-pane.flow { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+
+.lp-pane-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-bottom: 1px solid #ffffff0d;
+  background: #ffffff08;
+  font: 600 10.5px/1 var(--sans);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+}
+.lp-pane-h .led {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--fg-mute);
+  transition: background var(--t-2), box-shadow var(--t-2);
+}
+/* Each pane's lamp lights while that pane is the one doing something. */
+.lp-pane.code .led { animation: led 9s var(--ease-2) infinite;              }
+.lp-pane.flow .led { animation: led 9s var(--ease-2) infinite 2.6s;         }
+.lp-pane.algo .led { animation: led 9s var(--ease-2) infinite 5.4s;         }
+@keyframes led {
+  0%, 26%, 100% { background: var(--fg-mute); box-shadow: none; }
+  4%, 22%       { background: var(--accent-2); box-shadow: 0 0 0 3px #5eead42e; }
+}
+
+.lp-code {
+  margin: 0;
+  padding: 12px 13px 14px;
+  font: 12px/1.65 var(--mono);
+  color: #cfd8e8;
+  white-space: normal;
+  overflow: hidden;
+}
+.lp-code .k { color: #93b4ff; }
+.lp-code .f { color: #5eead4; }
+.lp-code .n { color: #f0b132; }
+.lp-code .c { color: #6b7a94; font-style: italic; }
+
+/* Every element in the showpiece runs the same 9s cycle and differs only in its
+   --d delay, so the three panes are frame-locked to each other for as long as
+   the page is open — no timers, nothing to drift, nothing to reset. */
+.lp-code .ln {
+  display: block;
+  white-space: pre;
+  clip-path: inset(0 100% 0 0);
+  animation: type 9s steps(30, end) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes type {
+  0%        { clip-path: inset(0 100% 0 0); }
+  3.6%, 96% { clip-path: inset(0 0 0 0); }
+  100%      { clip-path: inset(0 0 0 0); }
+}
+.lp-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  vertical-align: -2px;
+  background: var(--accent);
+  animation: caret 1.05s steps(2, end) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.lp-flow { flex: 1; display: block; width: 100%; height: auto; }
+
+.lp-flow .sh {
+  opacity: 0;
+  animation: shapeIn 9s var(--ease) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes shapeIn {
+  0%          { opacity: 0; transform: translateY(7px); }
+  4.4%, 96%   { opacity: 1; transform: translateY(0); }
+  100%        { opacity: 1; transform: translateY(0); }
+}
+.lp-flow .ed {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: drawEdge 9s var(--ease-2) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes drawEdge {
+  0%          { stroke-dashoffset: 220; }
+  4.4%, 96%   { stroke-dashoffset: 0; }
+  100%        { stroke-dashoffset: 0; }
+}
+
+/* The flowchart pane is drawn on --paper in the real ink palette, because that
+   is literally what the app puts on screen and into an export. */
+.lp-paper {
+  flex: 1;
+  background: var(--paper);
+  background-image: radial-gradient(#dfe3ec 1px, transparent 1px);
+  background-size: 15px 15px;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+}
+.lp-flow text,
+.lp-dia text {
+  font: 600 8.4px/1 var(--sans);
+  fill: #111827;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+/* Sampled from the running app, not chosen to taste: same fills, the same ink
+   outline on every shape, the same rust colour on a branch label. A preview of
+   the real thing is only worth showing if it is actually the real thing. The
+   flowchart half is shared with the mosaic's .lp-dia tiles; the DFD half below
+   it is lifted straight out of the stylesheet js/dfd.js injects. */
+.lp-flow .box,  .lp-dia .box  { fill: #ffffff; stroke: #1f2937; stroke-width: 1.2; }
+.lp-flow .dec,  .lp-dia .dec  { fill: #fef3c7; stroke: #1f2937; stroke-width: 1.2; }
+.lp-flow .io,   .lp-dia .io   { fill: #dcfce7; stroke: #1f2937; stroke-width: 1.2; }
+.lp-flow .term, .lp-dia .term { fill: #e0f2fe; stroke: #1f2937; stroke-width: 1.2; }
+.lp-flow .ed,   .lp-dia .ed   { stroke: #1f2937; stroke-width: 1.2; fill: none; }
+.lp-flow .lbl,  .lp-dia .lbl  { font-size: 7.2px; font-weight: 600; fill: #c2410c; }
+.lp-flow .small, .lp-dia .small { font-size: 7.2px; }
+.lp-dia .tiny { font-size: 8.6px; font-weight: 600; fill: #4a5568; }
+
+/* Data-flow shapes: process, open-ended store with its divider, and external
+   entity — each with the outline colour the real diagram gives it. */
+.lp-dia .proc  { fill: #eef4ff; stroke: #1e3a8a; stroke-width: 1.3; }
+.lp-dia .store { fill: #f6f2e4; stroke: #92400e; stroke-width: 1.3; }
+.lp-dia .dbar  { stroke: #92400e; stroke-width: 1.3; fill: none; }
+.lp-dia .ent   { fill: #f2f4f7; stroke: #334155; stroke-width: 1.3; }
+.lp-dia .pnum  { font: 650 7.4px/1 var(--mono); fill: #1e3a8a; }
+.lp-dia .dnum  { font: 650 7.4px/1 var(--mono); fill: #92400e; }
+.lp-dia .flbl  { font-size: 7px; font-weight: 500; fill: #334155; }
+
+/* Symbol-sheet shapes, outlined only — a specimen sheet, not a diagram. */
+.lp-dia .doc,
+.lp-dia .db,
+.lp-dia .prep  { fill: #ffffff; stroke: #1f2937; stroke-width: 1.2; }
+.lp-dia .dbl   { stroke: #1f2937; stroke-width: 1.2; fill: none; }
+
+.lp-steps { margin: 0; padding: 11px 13px 13px 30px; font-size: 11.6px; line-height: 1.55; color: var(--fg-dim); }
+.lp-steps li {
+  margin: 0 0 3px;
+  opacity: 0;
+  animation: stepIn 9s var(--ease) infinite;
+  animation-delay: var(--d, 0s);
+}
+.lp-steps li::marker { color: var(--accent); font-weight: 700; }
+.lp-steps b { color: var(--fg); font-weight: 600; }
+@keyframes stepIn {
+  0%        { opacity: 0; transform: translateX(-7px); }
+  3.4%, 96% { opacity: 1; transform: none; }
+  100%      { opacity: 1; transform: none; }
+}
+
+/* Small screens: the showpiece becomes one column and the tall flow pane stops
+   spanning, otherwise the panes get too narrow to read. */
+@media (max-width: 620px) {
+  .lp-show-in { grid-template-columns: minmax(0, 1fr); }
+  .lp-pane.code, .lp-pane.algo, .lp-pane.flow { grid-column: 1; grid-row: auto; }
+}
+
+/* ---------------- sections ----------------------------------------------- */
+
+.lp-sec { padding: 74px 0; }
+.lp-sec.tight { padding-bottom: 30px; }
+.lp-head { max-width: 680px; margin-bottom: 38px; }
+.lp-head.wide { max-width: 900px; }
+.lp-kicker {
+  font: 700 11.5px/1 var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lp-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(27px, 3.9vw, 50px);
+  line-height: 1.03;
+  letter-spacing: -1.5px;
+  font-weight: 700;
+  max-width: 22ch;
+}
+/* The label sits inside the heading rather than above it, so the two read as one
+   unit and a screen reader announces them together. Block, not inline, because
+   the label is a line of its own even when the headline is one word. */
+.lp-head h2 .lp-kicker { display: block; margin-bottom: 16px; letter-spacing: .16em; }
+.lp-head p { margin: 16px 0 0; max-width: 58ch; color: var(--fg-dim); font-size: 15px; line-height: 1.62; }
+
+/* ---------------- light bands -------------------------------------------- */
+
+/* The page alternates two surfaces and invents no third one: the dark chrome the
+   app is built from, and --paper, the exact white the canvas and every export
+   sit on. A light band is therefore not decoration — it is the product's other
+   half, full-bleed so the eye reads it as a change of material rather than a
+   very large card.
+
+   The flip is done by re-declaring the foreground tokens on the band instead of
+   restating a colour on every descendant: anything inside that already said
+   var(--fg-dim) inverts by itself, and anything added later inherits the
+   behaviour for free. --accent is darkened rather than kept, because #5b8cff is
+   a fine accent on #0a0d14 and a poor one on white. */
+.lp-light {
+  position: relative;
+  --fg: #14192a;
+  --fg-dim: #4a5568;
+  --fg-mute: #6b7688;
+  --line: #e4e7ee;
+  --line-2: #d3d8e2;
+  --accent: #2b57d4;
+  --accent-2: #0d7a6b;
+  color: var(--fg);
+  background: var(--paper);
+  padding: 78px 0;
+}
+/* The canvas grid, in ink at the alpha the real canvas uses. Same 15px pitch as
+   .lp-paper, so a tile sitting on the band lines up with the band. */
+.lp-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#c9cfdd 1px, transparent 1px);
+  background-size: 15px 15px;
+  opacity: .5;
+  mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+  -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 88%, #0000);
+  pointer-events: none;
+}
+/* Hairlines top and bottom so the band has an edge even where the section above
+   it is nearly black. */
+.lp-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid #ffffff2b;
+  border-bottom: 1px solid #00000026;
+  pointer-events: none;
+}
+.lp-light > .lp-wrap { position: relative; z-index: 1; }
+/* The second light band is a half-tone cooler, so two of them in one scroll do
+   not read as the same band repeated. */
+.lp-light.alt { background: #f2f4f9; }
+
+@media (max-width: 560px) { .lp-light { padding: 52px 0; } }
+
+/* Scroll reveal. The visible layout is the default; landing.js sets .lp-anim on
+   the overlay before the first paint and only then does anything hide itself,
+   so a missing or blocked script costs the animation and nothing else. */
+.lp-anim .lp-reveal { opacity: 0; }
+.lp-anim .lp-reveal.is-in { animation: rise .62s var(--ease) both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+/* On a container, the children arrive one after another instead of as a slab. */
+.lp-anim .lp-stagger.is-in { opacity: 1; animation: none; }
+.lp-anim .lp-stagger.is-in > * {
+  animation: rise .62s var(--ease) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* The hero is above the fold, so it opens on load rather than on scroll — the
+   copy in reading order, then the showpiece once the sentence has landed. */
+.lp-anim .lp-hero-copy > * { animation: rise .66s var(--ease) both; }
+.lp-anim .lp-hero-copy > :nth-child(2) { animation-delay: .07s; }
+.lp-anim .lp-hero-copy > :nth-child(3) { animation-delay: .14s; }
+.lp-anim .lp-hero-copy > :nth-child(4) { animation-delay: .21s; }
+.lp-anim .lp-hero-copy > :nth-child(5) { animation-delay: .28s; }
+.lp-anim .lp-hero-copy > :nth-child(6) { animation-delay: .35s; }
+.lp-anim .lp-show { animation: rise .8s var(--ease) .22s both; }
+
+/* ---------------- feature cards ------------------------------------------ */
+
+.lp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 15px;
+}
+.lp-card {
+  position: relative;
+  padding: 21px;
+  border: 1px solid #ffffff12;
+  border-radius: var(--r-lg);
+  background: linear-gradient(#ffffff0a, #ffffff05);
+  overflow: hidden;
+  transition: transform var(--t-2) var(--ease), border-color var(--t-2),
+              box-shadow var(--t-2) var(--ease);
+}
+.lp-card:hover { transform: translateY(-4px); border-color: #ffffff26; box-shadow: var(--sh-2); }
+
+/* A pointer-tracked glow. --mx/--my are written by landing.js on mousemove and
+   default to off-card, so the effect simply never appears without the script. */
+.lp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--mx, -30%) var(--my, -30%), #5b8cff1f, #5b8cff00 68%);
+  opacity: 0;
+  transition: opacity var(--t-2);
+  pointer-events: none;
+}
+.lp-card:hover::before { opacity: 1; }
+
+.lp-ico {
+  width: 38px; height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff1a;
+  border-radius: 11px;
+  background: #ffffff0d;
+  color: var(--accent);
+  transition: transform var(--t-2) var(--ease), color var(--t-2), border-color var(--t-2);
+}
+.lp-card:hover .lp-ico { transform: translateY(-2px) rotate(-6deg); color: var(--accent-2); border-color: #5eead43d; }
+.lp-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.lp-card h3 { margin: 15px 0 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.2px; }
+.lp-card p  { margin: 8px 0 0; font-size: 13.2px; line-height: 1.6; color: var(--fg-dim); }
+.lp-card code {
+  font: 11.5px/1 var(--mono);
+  color: var(--accent-2);
+  background: #5eead414;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* Card anatomy: a category label, the icon, the claim, the detail, and one
+   action. The action is a real button rather than the whole card being clickable
+   — a card is flow content, and wrapping a heading and a paragraph in a <button>
+   is invalid, so the affordance is the thing that actually does something. */
+.lp-card { display: flex; flex-direction: column; }
+.lp-card p { flex: 1 1 auto; }
+
+.lp-cat {
+  position: absolute;
+  top: 19px; right: 19px;
+  font: 700 10px/1 var(--sans);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  transition: color var(--t-2);
+}
+.lp-card:hover .lp-cat { color: var(--accent-2); }
+
+.lp-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  align-self: flex-start;
+  margin: 17px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  font: 600 13px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--t-2);
+}
+.lp-more:hover { color: var(--fg); }
+.lp-more:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-sm); }
+
+/* The recurring plus mark: one glyph reused across every card, drawn rather than
+   typed so its two strokes stay optically centred at any size. */
+.lp-plus {
+  position: relative;
+  flex: none;
+  width: 21px; height: 21px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  transition: transform var(--t-2) var(--ease), border-color var(--t-2), background var(--t-2);
+}
+.lp-plus::before,
+.lp-plus::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.lp-plus::before { width: 9px; height: 1.5px; }
+.lp-plus::after  { width: 1.5px; height: 9px; }
+.lp-more:hover .lp-plus { transform: rotate(90deg); border-color: #5eead47a; background: #5eead41a; }
+
+/* ---------------- track rows --------------------------------------------- */
+
+/* A list, not a grid of cards: seven ways in, read top to bottom in one pass.
+   Each row is the real control — a button that enters that view, or an anchor
+   for the one destination that is on this page. Both are reset to the same
+   shape here so the list cannot betray which is which. */
+.lp-rows { border-top: 1px solid var(--line-2); }
+.lp-row {
+  display: grid;
+  grid-template-columns: 46px minmax(96px, 168px) minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  margin: 0;
+  padding: 20px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--t-2) var(--ease), padding var(--t-2) var(--ease);
+}
+.lp-row:hover { background: #2b57d40f; padding-left: 16px; padding-right: 0; }
+.lp-row:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-sm); }
+
+.lp-row-n { font: 700 12px/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
+.lp-row-t {
+  font-family: var(--display);
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 700;
+  letter-spacing: -.4px;
+}
+.lp-row-d { font-size: 14px; line-height: 1.5; color: var(--fg-dim); }
+.lp-row-d code {
+  font: 12px/1 var(--mono);
+  color: var(--accent);
+  background: #2b57d414;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.lp-row svg {
+  width: 20px; height: 20px;
+  fill: none;
+  stroke: var(--fg-mute);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--t-2) var(--ease), stroke var(--t-2);
+}
+.lp-row:hover svg { transform: translateX(4px); stroke: var(--accent); }
+
+/* Under about 700px the description cannot share a line with the name, so it
+   drops beneath it and the arrow keeps the right-hand column. */
+@media (max-width: 700px) {
+  .lp-row {
+    grid-template-columns: 40px minmax(0, 1fr) 20px;
+    gap: 6px 16px;
+    padding: 17px 4px;
+  }
+  .lp-row-n { grid-row: 1; }
+  .lp-row-t { grid-row: 1; }
+  .lp-row svg { grid-column: 3; grid-row: 1; }
+  .lp-row-d { grid-column: 2 / span 2; grid-row: 2; font-size: 13.2px; }
+  .lp-row:hover { padding-left: 10px; }
+}
+
+/* ---------------- diagram mosaic ----------------------------------------- */
+
+/* Five tiles at four different sizes. Every one is real output — the same
+   shapes, the same ink, the same 15px grid the canvas draws on — which is the
+   only reason showing them this large is honest. Sizes vary because the drawings
+   do: a factorial loop is tall, a symbol sheet is a strip. */
+.lp-mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp-tile.t1 { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+.lp-tile.t2 { grid-column: 3 / span 2; grid-row: 1; }
+.lp-tile.t3 { grid-column: 3; grid-row: 2; }
+.lp-tile.t4 { grid-column: 4; grid-row: 2; }
+.lp-tile.t5 { grid-column: 1 / span 4; grid-row: 3; }
+
+.lp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #d7dce6;
+  border-radius: var(--r-lg);
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #1019281a, 0 12px 28px -14px #1019283d;
+  transition: transform var(--t-2) var(--ease), box-shadow var(--t-2) var(--ease);
+}
+.lp-tile:hover { transform: translateY(-3px); box-shadow: 0 2px 4px #1019281f, 0 22px 44px -16px #1019284d; }
+
+.lp-tile-art {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 18px 18px 64px;
+  background-image: radial-gradient(#e3e7f0 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+/* height:auto lets the viewBox drive the aspect, so a tile works the same in a
+   fixed grid row and in an auto one; max-height only bites when the row is
+   taller than the drawing needs. */
+.lp-tile-art > svg { display: block; width: 100%; height: auto; max-height: 100%; }
+
+/* Caption over the artwork rather than under it, on a scrim of the tile's own
+   background — and the art carries bottom padding to match, so the scrim never
+   covers a shape. */
+.lp-tile-cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 32px 18px 16px;
+  background: linear-gradient(#fff0, #ffffffeb 40%, #fff 70%);
+  pointer-events: none;
+}
+.lp-tile-cap b {
+  display: block;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.25px;
+  color: #14192a;
+}
+.lp-tile-cap span { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: #6b7688; }
+
+/* One tile is the app's own chrome instead of paper. The explorer *is* chrome,
+   and the contrast is what stops five light tiles reading as one flat slab. */
+.lp-tile.dark { border-color: #2b3448; background: #0d1220; }
+.lp-tile.dark .lp-tile-art {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 14px 12px 64px;
+  background-image: radial-gradient(#ffffff12 1px, transparent 1px);
+}
+.lp-tile.dark .lp-tile-cap { background: linear-gradient(#0d122000, #0d1220e8 40%, #0d1220 70%); }
+.lp-tile.dark .lp-tile-cap b { color: #e8ecf4; }
+.lp-tile.dark .lp-tile-cap span { color: #8794ab; }
+
+.lp-tree { width: 100%; margin: 0; padding: 0; list-style: none; font: 12px/1 var(--mono); }
+.lp-tree li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  color: #b8c2d6;
+  white-space: nowrap;
+}
+.lp-tree li::before { content: '▸'; color: #5f6c85; font-size: 10px; }
+.lp-tree .f::before { content: '·'; color: #4d5a72; }
+.lp-tree .on { background: #5b8cff1f; color: #dce4f5; }
+.lp-tree em { font-style: normal; font-size: 10.5px; color: #5eead4; opacity: .82; }
+.lp-tree .i1 { padding-left: 18px; }
+.lp-tree .i2 { padding-left: 32px; }
+
+@media (max-width: 980px) {
+  .lp-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-tile.t1 { grid-column: 1 / span 2; grid-row: 1; }
+  .lp-tile.t2 { grid-column: 1 / span 2; grid-row: 2; }
+  .lp-tile.t3 { grid-column: 1; grid-row: 3; }
+  .lp-tile.t4 { grid-column: 2; grid-row: 3; }
+  .lp-tile.t5 { grid-column: 1 / span 2; grid-row: 4; }
+  /* Once a tile spans the whole section, a viewBox-driven height would put a
+     single drawing past the fold. Capped against the window instead, so the art
+     letterboxes inside its own box — the dotted ground makes that read as
+     margin rather than as a gap. */
+  .lp-tile-art > svg { max-height: 58vh; }
+}
+@media (max-width: 620px) {
+  .lp-mosaic { grid-template-columns: minmax(0, 1fr); }
+  .lp-tile.t1, .lp-tile.t2, .lp-tile.t3,
+  .lp-tile.t4, .lp-tile.t5 { grid-column: 1; grid-row: auto; }
+  .lp-tile-art { padding: 14px 12px 58px; }
+}
+
+/* ---------------- pull quotes -------------------------------------------- */
+
+/* Three design notes, not three testimonials: there is nobody to quote for a
+   tool that ships without an account, and inventing someone would be the one
+   dishonest thing on a page about a program that does not phone home. */
+.lp-quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+}
+.lp-quote {
+  position: relative;
+  margin: 0;
+  padding: 46px 22px 22px;
+  border-top: 1px solid var(--line-2);
+}
+/* The decorative mark is drawn at a size no text would ever be set at, so it
+   reads as an ornament rather than as a character someone typed. */
+.lp-quote::before {
+  content: '“';
+  position: absolute;
+  top: 8px; left: 16px;
+  font: 700 74px/1 var(--display);
+  color: var(--accent);
+  opacity: .32;
+}
+.lp-quote p {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(17px, 1.9vw, 23px);
+  line-height: 1.28;
+  letter-spacing: -.5px;
+  font-weight: 650;
+}
+.lp-quote cite {
+  display: block;
+  margin-top: 14px;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-mute);
+}
+
+
+/* ---------------- symbol marquee ----------------------------------------- */
+
+/* Two identical tracks side by side, each translated a full 50% of the pair, so
+   the seam lands exactly where the first track began. */
+.lp-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 0;
+  mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 9%, #000 91%, #0000);
+}
+.lp-track {
+  display: flex;
+  width: max-content;
+  gap: 11px;
+  animation: slide 34s linear infinite;
+}
+.lp-marquee:hover .lp-track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.lp-sym {
+  flex: none;
+  width: 96px;
+  padding: 12px 8px 9px;
+  border: 1px solid #ffffff12;
+  border-radius: var(--r);
+  background: #ffffff07;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--fg-mute);
+  transition: border-color var(--t-1), background var(--t-1), color var(--t-1);
+}
+.lp-sym:hover { border-color: #5b8cff4d; background: #5b8cff14; color: var(--fg-dim); }
+.lp-sym svg { width: 46px; height: 27px; display: block; margin: 0 auto 7px; fill: none; stroke: #93b4ff; stroke-width: 1.5; }
+.lp-sym:hover svg { stroke: var(--accent-2); }
+
+/* ---------------- closing band ------------------------------------------- */
+
+.lp-band {
+  position: relative;
+  margin: 22px 0 0;
+  padding: 46px 38px;
+  border: 1px solid #ffffff14;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(70% 130% at 12% 0%, #1d4ed83d, #1d4ed800 66%),
+    radial-gradient(60% 120% at 90% 100%, #0e74903d, #0e749000 64%),
+    #0d121cb3;
+  overflow: hidden;
+  text-align: center;
+}
+.lp-band h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(26px, 3.6vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -1.3px;
+  font-weight: 700;
+}
+.lp-band .lp-kicker { display: block; margin-bottom: 15px; }
+.lp-band p { margin: 14px auto 0; max-width: 54ch; color: var(--fg-dim); font-size: 15px; line-height: 1.62; }
+.lp-band .lp-cta { justify-content: center; }
+
+/* ---------------- footer -------------------------------------------------- */
+
+.lp-foot {
+  padding: 46px 0 40px;
+  margin-top: 34px;
+  border-top: 1px solid #ffffff0f;
+  font-size: 12.5px;
+  color: var(--fg-mute);
+}
+.lp-foot-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  gap: 34px;
+}
+.lp-foot-brand { max-width: 40ch; }
+.lp-foot-brand p { margin: 15px 0 16px; font-size: 13px; line-height: 1.6; color: var(--fg-mute); }
+
+/* Columns of destinations. Two of them are anchors on this page and one is a set
+   of buttons that enter the app — styled identically on purpose, because from
+   where the reader sits both are just "take me there". */
+.lp-foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.lp-foot-col h4 {
+  margin: 0 0 12px;
+  font: 700 11px/1 var(--sans);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+.lp-foot-col a,
+.lp-foot-col button {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--fg-mute);
+  font: 13px/1.5 var(--sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--t-1);
+}
+.lp-foot-col a:hover,
+.lp-foot-col button:hover { color: var(--fg); }
+.lp-foot-col.keys p { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; font-size: 12.5px; }
+.lp-foot-col.keys kbd {
+  padding: 3px 6px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #ffffff0a;
+  font: 600 10.5px/1.35 var(--mono);
+  color: var(--fg-dim);
+}
+
+.lp-foot-bot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 38px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff0a;
+}
+.lp-foot-bot .sp { flex: 1 1 auto; }
+
+@media (max-width: 820px) {
+  .lp-foot-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+  .lp-foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 460px) {
+  .lp-foot-top { grid-template-columns: minmax(0, 1fr); }
+}
+.lp-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--t-1);
+}
+.lp-skip:hover { color: var(--fg-dim); }
+.lp-skip input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+
+/* ---------------- reduced motion ----------------------------------------- */
+
+/* styles.css already zeroes the duration tokens and clamps every animation to a
+   single .001s pass, which lands each of these on its finished frame. All that
+   is left is to stop the two loops whose finished frame is not the useful one:
+   the marquee would jump to its seam, and the showpiece's staged reveals are
+   only meaningful in sequence. */
+@media (prefers-reduced-motion: reduce) {
+  .lp-anim .lp-reveal { opacity: 1; }
+  .lp-track { animation: none; transform: none; }
+  .lp-code .ln  { clip-path: none; }
+  .lp-flow .sh  { opacity: 1; }
+  .lp-flow .ed  { stroke-dashoffset: 0; }
+  .lp-steps li  { opacity: 1; }
+  .lp-caret     { display: none; }
+  .landing      { scroll-behavior: auto; }
+  body.app-on .landing { transform: none; }
+}
+
+/* ---------------- narrow --------------------------------------------------- */
+
+@media (max-width: 560px) {
+  .lp-wrap { width: min(1180px, 100% - 30px); }
+  .lp-sec  { padding: 48px 0; }
+  .lp-band { padding: 34px 20px; border-radius: var(--r-lg); }
+  .lp-hero h1 { letter-spacing: -1.1px; }
+  .lp-eyebrow { flex-wrap: wrap; gap: 6px 10px; font-size: 11px; }
+  .lp-eyebrow span { padding-left: 0; }
+  .lp-eyebrow span::before { display: none; }
+  /* Three claims side by side stop being scannable well before this width, so
+     they become three stacked lines with their own rules. */
+  .lp-facts { flex-direction: column; gap: 0; }
+  .lp-facts div { width: 100%; margin-top: 10px; padding-top: 10px; }
+  .lp-quote { padding: 40px 0 18px; }
+  .lp-quote::before { left: 0; font-size: 60px; }
+  .lp-cta .lp-btn { flex: 1 1 100%; justify-content: center; }
+  /* Key hints are for a keyboard this screen probably does not have. */
+  .lp-keys { display: none; }
+}
+

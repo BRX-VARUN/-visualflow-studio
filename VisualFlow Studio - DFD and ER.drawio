@@ -1,0 +1,277 @@
+<mxfile host="app.diagrams.net" agent="VisualFlow Studio" pages="5">
+  <diagram id="dfd-context" name="DFD Level 0 - Context">
+    <mxGraphModel dx="1537" dy="907" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c-user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=15;fontColor=#18324A;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;USER&lt;/b&gt;&lt;br&gt;Student / developer" vertex="1">
+          <mxGeometry height="105" width="205" x="70" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="c-files" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=14;fontColor=#18324A;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;LOCAL FILE SYSTEM&lt;/b&gt;&lt;br&gt;Source files, folders, ZIP" vertex="1">
+          <mxGeometry height="105" width="205" x="70" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="c-app" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=3;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=15;fontColor=#143F42;align=center;verticalAlign=middle;spacing=12;" value="&lt;b&gt;0&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px&quot;&gt;VisualFlow Studio&lt;/font&gt;&lt;br&gt;&lt;br&gt;Edit, synchronize, run and analyze programs&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Code ⇄ Flowchart ⇄ Algorithm • Project explorer&lt;/font&gt;" vertex="1">
+          <mxGeometry height="205" width="330" x="540" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="c-download" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=14;fontColor=#18324A;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;LOCAL DOWNLOADS&lt;/b&gt;&lt;br&gt;Generated code, SVG / PNG" vertex="1">
+          <mxGeometry height="105" width="220" x="1160" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="c-user-in" edge="1" parent="1" source="c-user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="c-app" value="Pseudocode / source edits&lt;br&gt;run input and commands">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-user-out" edge="1" parent="1" source="c-app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="c-user" value="Synced views, execution results&lt;br&gt;diagnostics and analysis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-file-in" edge="1" parent="1" source="c-files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="c-app" value="Selected project files&lt;br&gt;or folder / ZIP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-file-out" edge="1" parent="1" source="c-app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D08A39;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#69420E;labelBackgroundColor=#FFFFFF;" target="c-download" value="Generated diagram / code file">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dfd-level1" name="DFD Level 1 - Processes">
+    <mxGraphModel dx="1561" dy="921" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l1-user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=15;fontColor=#18324A;align=center;verticalAlign=middle;" value="&lt;b&gt;USER&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="155" x="35" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-fs" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;LOCAL FILE SYSTEM&lt;/b&gt;&lt;br&gt;Code / project / ZIP" vertex="1">
+          <mxGeometry height="92" width="180" x="35" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-dl" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;DOWNLOADS&lt;/b&gt;&lt;br&gt;Code / SVG / PNG" vertex="1">
+          <mxGeometry height="92" width="185" x="1370" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;1.0&lt;/b&gt;&lt;br&gt;Edit &amp; synchronize views&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Code / IR / Algorithm / Flowchart&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="250" x="290" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;2.0&lt;/b&gt;&lt;br&gt;Run &amp; debug program&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Inputs / output / variables / step trace&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="250" x="290" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;3.0&lt;/b&gt;&lt;br&gt;Import &amp; normalize project&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Read folder / files / ZIP; build tree&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="250" x="290" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-d1" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" value="&lt;b&gt;D1&lt;/b&gt;&lt;br&gt;Active program IR&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;In-memory session state&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="205" x="650" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-d2" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" value="&lt;b&gt;D2&lt;/b&gt;&lt;br&gt;Project snapshot&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Files / tree / analysis / schema&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="205" x="650" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.0&lt;/b&gt;&lt;br&gt;Analyze source project&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Imports / I-O / algorithms / schema&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="260" x="915" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;5.0&lt;/b&gt;&lt;br&gt;Build &amp; explore diagrams&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;DFD levels 0–2 / ER / flowchart&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="260" x="915" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-p6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;6.0&lt;/b&gt;&lt;br&gt;Generate &amp; export&lt;br&gt;&lt;font style=&quot;font-size:12px&quot;&gt;Target-language code / SVG / PNG&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="250" x="1195" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e1" edge="1" parent="1" source="l1-user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-p1" value="Edit / pseudocode / source">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e2" edge="1" parent="1" source="l1-p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-d1" value="Updated program state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e3" edge="1" parent="1" source="l1-user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-p2" value="Program / input queue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e4" edge="1" parent="1" source="l1-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C28C31;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#624510;labelBackgroundColor=#FFFFFF;" target="l1-p2" value="IR to execute">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e5" edge="1" parent="1" source="l1-p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-user" value="Output / errors / trace">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e6" edge="1" parent="1" source="l1-fs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-p3" value="Files / folder / ZIP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e7" edge="1" parent="1" source="l1-p3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-d2" value="Normalized project tree">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e8" edge="1" parent="1" source="l1-d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C28C31;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#624510;labelBackgroundColor=#FFFFFF;" target="l1-p4" value="Source files / paths">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e9" edge="1" parent="1" source="l1-p4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-d2" value="File analysis / schema / evidence">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e10" edge="1" parent="1" source="l1-d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C28C31;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#624510;labelBackgroundColor=#FFFFFF;" target="l1-p5" value="Analysis model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e11" edge="1" parent="1" source="l1-p5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-user" value="DFD / ER / flowchart view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e12" edge="1" parent="1" source="l1-p5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l1-p6" value="Code / diagram output">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-e13" edge="1" parent="1" source="l1-p6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D08A39;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#69420E;labelBackgroundColor=#FFFFFF;" target="l1-dl" value="Export file">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dfd-level2" name="DFD Level 2 - Project Analysis">
+    <mxGraphModel dx="1635" dy="965" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1750" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l2-fs" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;LOCAL FILE SYSTEM&lt;/b&gt;&lt;br&gt;Folder / files / ZIP" vertex="1">
+          <mxGeometry height="100" width="175" x="35" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.1&lt;/b&gt;&lt;br&gt;Read &amp; normalize files&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Safe paths • text / binary checks&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="220" x="270" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-d1" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" value="&lt;b&gt;D2&lt;/b&gt;&lt;br&gt;Project snapshot&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Normalized paths / file text&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="205" x="545" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.2&lt;/b&gt;&lt;br&gt;Analyze source files&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Language / functions / imports / I-O&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="220" x="545" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.3&lt;/b&gt;&lt;br&gt;Detect project structure&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Entry points / imports / algorithms&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="220" x="820" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.4&lt;/b&gt;&lt;br&gt;Extract declared schema&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Tables / fields / keys / relationships&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="220" x="820" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.5&lt;/b&gt;&lt;br&gt;Attach source evidence&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;File / line / confidence / snippet&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="220" x="1100" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-d2" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" value="&lt;b&gt;D3&lt;/b&gt;&lt;br&gt;Analysis &amp; schema model&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;In-memory; source-linked findings&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="220" x="1100" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-p6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;4.6&lt;/b&gt;&lt;br&gt;Build DFD &amp; ER models&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Flows from imports / schema declarations&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="235" x="1380" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;USER / EXPLORER&lt;/b&gt;&lt;br&gt;Project diagrams and findings" vertex="1">
+          <mxGeometry height="100" width="205" x="1410" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e1" edge="1" parent="1" source="l2-fs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-p1" value="Selected source bytes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e2" edge="1" parent="1" source="l2-p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-d1" value="Normalized project snapshot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e3" edge="1" parent="1" source="l2-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C28C31;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#624510;labelBackgroundColor=#FFFFFF;" target="l2-p2" value="Project files / paths">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e4" edge="1" parent="1" source="l2-p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-p3" value="Per-file analysis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e5" edge="1" parent="1" source="l2-d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-p4" value="Source declarations / migration files">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e6" edge="1" parent="1" source="l2-p3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-p5" value="Imports / entry points / file findings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e7" edge="1" parent="1" source="l2-p4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-p5" value="Declared entities / fields / relations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e8" edge="1" parent="1" source="l2-p5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-d2" value="Evidence graph / analysis model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e9" edge="1" parent="1" source="l2-d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C28C31;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#624510;labelBackgroundColor=#FFFFFF;" target="l2-p6" value="Data-flow and schema models">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-e10" edge="1" parent="1" source="l2-p6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="l2-user" value="DFD / ER / evidence-linked explorer data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="er-output" name="ER Diagram - Generated Output (Analyzed Project)">
+    <mxGraphModel dx="1635" dy="965" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <!-- Example: E-commerce schema as generated by VisualFlow Studio -->
+        <mxCell id="er-cust" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;customers&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;email (UQ, NN)&lt;br&gt;display_name&lt;br&gt;created_at (NN)" vertex="1">
+          <mxGeometry height="145" width="220" x="40" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="er-prod" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;products&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;sku (UQ, NN)&lt;br&gt;name (NN)&lt;br&gt;price_cents (NN)" vertex="1">
+          <mxGeometry height="145" width="220" x="350" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="er-order" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;orders&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;customer_id (FK, NN)&lt;br&gt;placed_at (NN)&lt;br&gt;status (NN, def 'new')" vertex="1">
+          <mxGeometry height="145" width="220" x="660" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="er-item" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=left;verticalAlign=top;spacing=10;" value="&lt;b&gt;order_items&lt;/b&gt;&lt;hr&gt;PK order_id + product_id&lt;br&gt;order_id (FK, NN)&lt;br&gt;product_id (FK, NN)&lt;br&gt;quantity (NN)&lt;br&gt;unit_price_cents (NN)" vertex="1">
+          <mxGeometry height="160" width="240" x="970" y="175" as="geometry" />
+        </mxCell>
+        <!-- Relationships -->
+        <mxCell id="er-e1" edge="1" parent="1" source="er-order" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=ERmany;endFill=0;startArrow=ERone;startFill=0;fontSize=12;fontStyle=1;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="er-cust" value="1 : N&lt;br&gt;customer_id &gt; id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er-e2" edge="1" parent="1" source="er-item" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=ERmany;endFill=0;startArrow=ERone;startFill=0;fontSize=12;fontStyle=1;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="er-order" value="1 : N&lt;br&gt;order_id &gt; id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er-e3" edge="1" parent="1" source="er-item" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=ERmany;endFill=0;startArrow=ERone;startFill=0;fontSize=12;fontStyle=1;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" target="er-prod" value="1 : N&lt;br&gt;product_id &gt; id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <!-- Legend / metadata -->
+        <mxCell id="er-meta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1;strokeColor=#94A3B8;fillColor=#F8FAFC;fontSize=11;fontColor=#475569;align=left;verticalAlign=top;spacing=6;" value="&lt;b&gt;Generated by VisualFlow Studio&lt;/b&gt;&lt;br&gt;Schema source: SQL DDL / Prisma / Django / SQLAlchemy / TypeORM / JPA / Mongoose / Sequelize / Knex&lt;br&gt;Evidence: Each table/column/relationship traced to source file and line&lt;br&gt;Confidence: HIGH (declared) / MEDIUM (inferred) / LOW (heuristic)" vertex="1">
+          <mxGeometry height="180" width="320" x="40" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="er-conf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1;strokeColor=#94A3B8;fillColor=#F8FAFC;fontSize=11;fontColor=#475569;align=left;verticalAlign=top;spacing=6;" value="&lt;b&gt;View modes&lt;/b&gt;&lt;br&gt;Names only (join tables folded to N:M)&lt;br&gt;Keys (PK/FK/UQ) only&lt;br&gt;Fields (all columns)&lt;br&gt;&lt;br&gt;Filter by confidence: All / Medium+ / High only" vertex="1">
+          <mxGeometry height="180" width="280" x="420" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="er-notes" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;strokeWidth=1;strokeColor=#F59E0B;fillColor=#FFFBEB;fontSize=11;fontColor=#92400E;align=left;verticalAlign=top;spacing=6;" value="&lt;b&gt;Anti-hallucination guarantees&lt;/b&gt;&lt;br&gt;• No tables invented — only declared schemas drawn&lt;br&gt;• No FK assumed — only explicit constraints or framework declarations&lt;br&gt;• Code models (TS interfaces, React props) shown separately as 'Code types'&lt;br&gt;• External refs (missing app models) shown as stubs with unknown columns&lt;br&gt;• Join tables with payload (quantity, price) kept as entities, not folded" vertex="1">
+          <mxGeometry height="200" width="360" x="760" y="450" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="app-flowchart" name="Flowchart - Main Workflow">
+    <mxGraphModel dx="1550" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="f-title" value="VISUALFLOW STUDIO — MAIN WORKFLOW" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#14243A;" vertex="1" parent="1"><mxGeometry x="40" y="25" width="1000" height="40" as="geometry"/></mxCell>
+        <mxCell id="f-start" value="Start" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontStyle=1;fontColor=#143F42;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="705" y="95" width="100" height="55" as="geometry"/></mxCell>
+        <mxCell id="f-open" value="Open VisualFlow Studio" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontColor=#143F42;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="650" y="190" width="210" height="65" as="geometry"/></mxCell>
+        <mxCell id="f-choice" value="Choose workspace" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="675" y="300" width="160" height="100" as="geometry"/></mxCell>
+
+        <mxCell id="f-edit" value="&lt;b&gt;EDITOR WORKFLOW&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#287A78;" vertex="1" parent="1"><mxGeometry x="120" y="420" width="440" height="30" as="geometry"/></mxCell>
+        <mxCell id="f-project" value="&lt;b&gt;PROJECT ANALYSIS WORKFLOW&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#287A78;" vertex="1" parent="1"><mxGeometry x="930" y="420" width="480" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="f-enter" value="Enter code / pseudocode&lt;br&gt;or open a source file" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="150" y="485" width="205" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-parse" value="Parse input&lt;br&gt;into shared program model (IR)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="405" y="485" width="220" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-valid" value="Input valid?" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="435" y="605" width="160" height="100" as="geometry"/></mxCell>
+        <mxCell id="f-error" value="Show parse error&lt;br&gt;and keep last valid diagram" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#B85C54;fillColor=#FBE9E7;fontSize=12;fontColor=#713B37;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="170" y="620" width="205" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-sync" value="Update shared IR&lt;br&gt;and synchronize Code, Flowchart &amp; Algorithm" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="395" y="755" width="240" height="80" as="geometry"/></mxCell>
+        <mxCell id="f-runq" value="Run program?" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="435" y="875" width="160" height="100" as="geometry"/></mxCell>
+        <mxCell id="f-run" value="Execute / step through&lt;br&gt;show output, variables &amp; trace" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=12;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="160" y="885" width="220" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-editagain" value="Continue editing?" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=12;fontColor=#624510;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="700" y="875" width="150" height="100" as="geometry"/></mxCell>
+
+        <mxCell id="f-upload" value="Select project folder,&lt;br&gt;files or ZIP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=13;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="970" y="485" width="210" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-read" value="Read and normalize files&lt;br&gt;build project tree" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="1215" y="485" width="215" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-analyze" value="Analyze files, imports,&lt;br&gt;entry points &amp; schema" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="1215" y="625" width="215" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-diagrams" value="Explore project tree,&lt;br&gt;DFD, ER &amp; code flowcharts" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=13;fontColor=#143F42;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="970" y="755" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="f-exportq" value="Export result?" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;strokeColor=#C28C31;fillColor=#FFF3D6;fontSize=13;fontColor=#624510;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1005" y="875" width="160" height="100" as="geometry"/></mxCell>
+        <mxCell id="f-export" value="Download generated code&lt;br&gt;or export SVG / PNG" style="rounded=1;whiteSpace=wrap;html=1;arcSize=16;strokeWidth=2;strokeColor=#416B91;fillColor=#EAF3FB;fontSize=12;fontColor=#18324A;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1"><mxGeometry x="1240" y="885" width="210" height="75" as="geometry"/></mxCell>
+        <mxCell id="f-end" value="End" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=2;strokeColor=#287A78;fillColor=#DDF3EF;fontSize=14;fontStyle=1;fontColor=#143F42;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="730" y="1000" width="100" height="45" as="geometry"/></mxCell>
+
+        <mxCell id="f-e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-start" target="f-open"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-open" target="f-choice"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e3" value="Editor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#143F42;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-choice" target="f-enter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e4" value="Project" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-choice" target="f-upload"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-enter" target="f-parse"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-parse" target="f-valid"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e7" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B85C54;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#713B37;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-valid" target="f-error"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B85C54;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-error" target="f-enter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e9" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#143F42;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-valid" target="f-sync"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-sync" target="f-runq"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e11" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#143F42;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-runq" target="f-run"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e12" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#33485D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-runq" target="f-editagain"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-run" target="f-editagain"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e14" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#287A78;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#143F42;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-editagain" target="f-enter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e15" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#33485D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-editagain" target="f-end"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-upload" target="f-read"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-read" target="f-analyze"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-analyze" target="f-diagrams"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-diagrams" target="f-exportq"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e20" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#416B91;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#18324A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-exportq" target="f-export"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e21" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;fontColor=#33485D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="f-exportq" target="f-end"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f-e22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#33485D;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="f-export" target="f-end"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scroll-Driven Flowchart Component</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-elevated: #1e293b;
+    --fg: #f1f5f9;
+    --fg-muted: #94a3b8;
+    --accent: #22d3ee;
+    --accent-glow: #22d3ee40;
+    --symbol-stroke: #22d3ee;
+    --symbol-fill: #0f172a;
+    --symbol-active: #22d3ee;
+    --symbol-inactive: #475569;
+    --path-color: #334155;
+    --path-active: #22d3ee;
+    --font-sans: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+    --font-mono: "Cascadia Mono", Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ==================== Flowchart Component ==================== */
+  .flowchart-component {
+    position: relative;
+    width: 100%;
+    min-height: 300vh; /* Tall enough for scroll */
+    display: flex;
+    justify-content: flex-end;
+    padding: 10vh 8vw 10vh 4vw;
+  }
+
+  .flowchart-canvas {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 420px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* SVG Path Container */
+  .flowchart-svg-wrapper {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .flowchart-path {
+    fill: none;
+    stroke: var(--path-color);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.4s var(--ease);
+  }
+
+  .flowchart-path.active {
+    stroke: var(--path-active);
+    filter: drop-shadow(0 0 8px var(--accent-glow));
+  }
+
+  /* Pointer/Indicator */
+  .flowchart-pointer {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 5px var(--accent),
+      0 0 20px 4px var(--accent-glow);
+    z-index: 10;
+    pointer-events: none;
+    transition: top 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
+    will-change: top, transform;
+  }
+
+  .flowchart-pointer::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.4;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.5); opacity: 0.1; }
+  }
+
+  /* Flowchart Symbols */
+  .flowchart-symbol {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+    opacity: 0;
+    transform: translateX(40px);
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease);
+  }
+
+  .flowchart-symbol.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .flowchart-symbol:nth-child(1) { transition-delay: 0ms; }
+  .flowchart-symbol:nth-child(2) { transition-delay: 80ms; }
+  .flowchart-symbol:nth-child(3) { transition-delay: 160ms; }
+  .flowchart-symbol:nth-child(4) { transition-delay: 240ms; }
+  .flowchart-symbol:nth-child(5) { transition-delay: 320ms; }
+  .flowchart-symbol:nth-child(6) { transition-delay: 400ms; }
+
+  .symbol-shape {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    stroke: var(--symbol-stroke);
+    stroke-width: 2.5;
+    fill: var(--symbol-fill);
+    transition:
+      transform 0.5s var(--ease-spring),
+      stroke 0.4s var(--ease),
+      stroke-width 0.3s var(--ease),
+      filter 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+    will-change: transform, stroke, filter;
+    cursor: default;
+  }
+
+  .symbol-shape:focus-visible {
+    outline: none;
+    filter: drop-shadow(0 0 12px var(--accent));
+  }
+
+  /* Symbol Types */
+  .symbol-start,
+  .symbol-end {
+    width: 80px;
+    height: 44px;
+    border-radius: 22px;
+  }
+
+  .symbol-process {
+    width: 180px;
+    height: 56px;
+    border-radius: 10px;
+  }
+
+  .symbol-decision {
+    width: 72px;
+    height: 72px;
+    transform: rotate(45deg);
+    border-radius: 8px;
+  }
+
+  .symbol-decision .symbol-label {
+    transform: rotate(-45deg);
+    white-space: nowrap;
+  }
+
+  .symbol-input {
+    width: 160px;
+    height: 56px;
+    border-radius: 0 18px 18px 0;
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 20% 100%, 0 50%);
+  }
+
+  .symbol-output {
+    width: 160px;
+    height: 56px;
+    border-radius: 18px 0 0 18px;
+    clip-path: polygon(0 0, 80% 0, 100% 50%, 80% 100%, 0 100%);
+  }
+
+  /* Active State - Scaled Up */
+  .flowchart-symbol.active .symbol-shape {
+    transform: scale(1.25);
+    stroke: var(--symbol-active);
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 16px var(--accent-glow));
+    z-index: 20;
+  }
+
+  .flowchart-symbol.active .symbol-label {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .flowchart-symbol.active .symbol-desc {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Inactive State - Scaled Down */
+  .flowchart-symbol:not(.active) .symbol-shape {
+    transform: scale(0.85);
+    stroke: var(--symbol-inactive);
+    opacity: 0.7;
+  }
+
+  .flowchart-symbol:not(.active) .symbol-label {
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+
+  .flowchart-symbol:not(.active) .symbol-desc {
+    opacity: 0.4;
+  }
+
+  /* Symbol Labels */
+  .symbol-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    max-width: 220px;
+  }
+
+  .symbol-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transition: color 0.3s var(--ease), font-weight 0.3s var(--ease);
+  }
+
+  .symbol-desc {
+    font-size: 11px;
+    color: var(--fg-muted);
+    line-height: 1.4;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+
+  /* Step Number Badge */
+  .symbol-step {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--symbol-inactive);
+    color: var(--fg-muted);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s var(--ease);
+    z-index: 5;
+  }
+
+  .flowchart-symbol.active .symbol-step {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    transform: scale(1.15);
+  }
+
+  /* Content Area (Left side) */
+  .flowchart-content {
+    position: relative;
+    flex: 1;
+    max-width: 700px;
+    padding-right: 4vw;
+    z-index: 1;
+  }
+
+  .content-section {
+    min-height: 60vh;
+    padding: 4vh 0;
+    opacity: 0.3;
+    transform: translateY(30px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+
+  .content-section.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .content-section h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .content-section p {
+    font-size: clamp(15px, 1.8vw, 18px);
+    color: var(--fg-muted);
+    line-height: 1.8;
+    max-width: 65ch;
+  }
+
+  .content-section .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Scroll Progress Indicator (optional) */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #a78bfa);
+    transform-origin: left;
+    transform: scaleX(0);
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .flowchart-component {
+      flex-direction: column;
+      align-items: center;
+      padding: 6vh 4vw;
+      min-height: auto;
+    }
+
+    .flowchart-canvas {
+      position: relative;
+      height: auto;
+      width: 100%;
+      max-width: 380px;
+      order: 2;
+      padding: 4vh 0;
+    }
+
+    .flowchart-svg-wrapper {
+      height: 100%;
+    }
+
+    .flowchart-content {
+      order: 1;
+      max-width: 100%;
+      padding: 0;
+      text-align: center;
+    }
+
+    .content-section {
+      min-height: auto;
+      padding: 3vh 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .symbol-process { width: 150px; height: 48px; }
+    .symbol-input,
+    .symbol-output { width: 130px; height: 48px; }
+    .symbol-decision { width: 60px; height: 60px; }
+    .symbol-start,
+    .symbol-end { width: 70px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress Bar -->
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<!-- Flowchart Component -->
+<section class="flowchart-component" aria-label="Scroll-driven flowchart">
+  <!-- SVG Path & Pointer Layer -->
+  <div class="flowchart-svg-wrapper" aria-hidden="true">
+    <svg class="flowchart-path" viewBox="0 0 4 100" preserveAspectRatio="none">
+      <path d="M2,2 C2,2 2,98 2,98" stroke="currentColor"/>
+    </svg>
+    <div class="flowchart-pointer" aria-hidden="true"></div>
+  </div>
+
+  <!-- Flowchart Symbols -->
+  <div class="flowchart-canvas" role="graphics-document" aria-label="Process flowchart">
+    <!-- 1. Start -->
+    <div class="flowchart-symbol" data-step="1" data-id="start">
+      <svg class="symbol-shape symbol-start" viewBox="0 0 80 44" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="77" height="41" rx="20.5" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="symbol-step">1</span>
+      <div class="symbol-content">
+        <span class="symbol-label">Start</span>
+        <span class="symbol-desc">Initialize the process</span>
+      </div>
+    </div>
+
+    <!-- 2. Input -->
+    <div class="flowchart-symbol" data-step="2" data-id="input">
+      <svg class="symbol-shape symbol-input" viewBox="0 0 160 56" aria-hidden="true">
+        <path d="M32,1.5 L158.5,1.5 L158.5,54.5 L32,54.5 L1.5,28 Z" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="symbol-step">2</span>
+      <div class="symbol-content">
+        <span class="symbol-label">Input Data</span>
+        <span class="symbol-desc">Receive and validate incoming data</span>
+      </div>
+    </div>
+
+    <!-- 3. Process -->
+    <div class="flowchart-symbol" data-step="3" data-id="process">
+      <svg class="symbol-shape symbol-process" viewBox="0 0 180 56" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="177" height="53" rx="8.5" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="symbol-step">3</span>
+      <div class="symbol-content">
+        <span class="symbol-label">Process Data</span>
+        <span class="symbol-desc">Transform and compute results</span>
+      </div>
+    </div>
+
+    <!-- 4. Decision -->
+    <div class="flowchart-symbol" data-step="4" data-id="decision">
+      <svg class="symbol-shape symbol-decision" viewBox="0 0 72 72" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="69" height="69" rx="6.5" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5" transform="rotate(45 36 36)"/>
+      </svg>
+      <span class="symbol-step">4</span>
+      <div class="symbol-content">
+        <span class="symbol-label">Decision</span>
+        <span class="symbol-desc">Evaluate conditions</span>
+      </div>
+    </div>
+
+    <!-- 5. Output -->
+    <div class="flowchart-symbol" data-step="5" data-id="output">
+      <svg class="symbol-shape symbol-output" viewBox="0 0 160 56" aria-hidden="true">
+        <path d="M1.5,1.5 L128,1.5 L158.5,28 L128,54.5 L1.5,54.5 Z" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="symbol-step">5</span>
+      <div class="symbol-content">
+        <span class="symbol-label">Output Result</span>
+        <span class="symbol-desc">Return processed output</span>
+      </div>
+    </div>
+
+    <!-- 6. End -->
+    <div class="flowchart-symbol" data-step="6" data-id="end">
+      <svg class="symbol-shape symbol-end" viewBox="0 0 80 44" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="77" height="41" rx="20.5" fill="var(--symbol-fill)" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="symbol-step">6</span>
+      <div class="symbol-content">
+        <span class="symbol-label">End</span>
+        <span class="symbol-desc">Process complete</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Sections -->
+  <div class="flowchart-content" role="complementary" aria-label="Step details">
+    <section class="content-section" data-step="1" aria-labelledby="title-start">
+      <h2 id="title-start">Initialize the Process</h2>
+      <p>The workflow begins by setting up the initial state. All required resources are allocated, configuration is loaded, and the system prepares for data ingestion. This phase ensures <span class="highlight">clean initialization</span> before any computation occurs.</p>
+    </section>
+
+    <section class="content-section" data-step="2" aria-labelledby="title-input">
+      <h2 id="title-input">Receive &amp; Validate Input</h2>
+      <p>Incoming data is received through the defined interface. Each payload undergoes <span class="highlight">schema validation</span>, type checking, and sanitization. Invalid entries are rejected early with detailed error codes, ensuring only clean data proceeds downstream.</p>
+    </section>
+
+    <section class="content-section" data-step="3" aria-labelledby="title-process">
+      <h2 id="title-process">Transform &amp; Compute</h2>
+      <p>The core processing engine applies business logic transformations. Data flows through a series of <span class="highlight">pure functions</span> — each stateless, testable, and composable. Intermediate results are cached for performance, and progress is emitted for observability.</p>
+    </section>
+
+    <section class="content-section" data-step="4" aria-labelledby="title-decision">
+      <h2 id="title-decision">Evaluate Conditions</h2>
+      <p>A decision node branches the flow based on computed metrics. Rules are evaluated in priority order using a <span class="highlight">decision table</span> approach. Each branch carries its own context, enabling parallel downstream processing where applicable.</p>
+    </section>
+
+    <section class="content-section" data-step="5" aria-labelledby="title-output">
+      <h2 id="title-output">Emit Output</h2>
+      <p>The final result is serialized according to the consumer contract. Response formatting includes <span class="highlight">metadata enrichment</span> — timestamps, correlation IDs, and execution metrics. The output is then dispatched via the configured transport layer.</p>
+    </section>
+
+    <section class="content-section" data-step="6" aria-labelledby="title-end">
+      <h2 id="title-end">Process Complete</h2>
+      <p>The workflow terminates gracefully. Resources are released, connections are closed, and <span class="highlight">telemetry</span> is flushed. The final state is logged for audit purposes, and the system returns to idle awaiting the next trigger.</p>
+    </section>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== Configuration ==================== */
+  const SELECTORS = {
+    component: '.flowchart-component',
+    symbols: '.flowchart-symbol',
+    contentSections: '.content-section',
+    pointer: '.flowchart-pointer',
+    path: '.flowchart-path',
+    progressBar: '.scroll-progress'
+  };
+
+  const SYMBOL_SPACING = 0; // Will be calculated from layout
+  const POINTER_OFFSET_TOP = 0; // Will be calculated
+
+  /* ==================== State ==================== */
+  let symbols = [];
+  let contentSections = [];
+  let symbolPositions = []; // { top, centerY, height }
+  let componentRect = null;
+  let isScrolling = false;
+  let scrollDirection = 1; // 1 = down, -1 = up
+  let lastScrollY = 0;
+  let rafId = null;
+  let activeStep = 1;
+
+  /* ==================== DOM Elements ==================== */
+  const component = document.querySelector(SELECTORS.component);
+  const pointer = document.querySelector(SELECTORS.pointer);
+  const path = document.querySelector(SELECTORS.path);
+  const progressBar = document.querySelector(SELECTORS.progressBar);
+
+  /* ==================== Initialization ==================== */
+  function init() {
+    if (!component) return;
+
+    symbols = Array.from(document.querySelectorAll(SELECTORS.symbols));
+    contentSections = Array.from(document.querySelectorAll(SELECTORS.contentSections));
+
+    calculatePositions();
+    setupEventListeners();
+    updateActiveStep(1);
+    animateEntrance();
+
+    // Initial progress
+    updateProgressBar();
+  }
+
+  function calculatePositions() {
+    componentRect = component.getBoundingClientRect();
+
+    // Get the canvas center X (where the path/pointer runs)
+    const canvas = document.querySelector('.flowchart-canvas');
+    if (!canvas) return;
+
+    const canvasRect = canvas.getBoundingClientRect();
+    const centerX = canvasRect.left + canvasRect.width / 2;
+
+    // Calculate positions for each symbol
+    symbolPositions = symbols.map((symbol, index) => {
+      const rect = symbol.getBoundingClientRect();
+      const shape = symbol.querySelector('.symbol-shape');
+      const shapeRect = shape ? shape.getBoundingClientRect() : rect;
+
+      // Center of the symbol shape relative to component
+      const centerY = rect.top + shapeRect.height / 2 - componentRect.top + component.scrollTop;
+
+      return {
+        index,
+        step: index + 1,
+        top: rect.top - componentRect.top + component.scrollTop,
+        centerY,
+        height: rect.height,
+        shapeHeight: shapeRect.height,
+        element: symbol,
+        contentSection: contentSections[index]
+      };
+    });
+
+    // Sort by centerY to ensure correct order
+    symbolPositions.sort((a, b) => a.centerY - b.centerY);
+
+    // Update pointer initial position
+    if (symbolPositions.length > 0) {
+      const first = symbolPositions[0];
+      pointer.style.top = `${first.centerY}px`;
+    }
+  }
+
+  function setupEventListeners() {
+    // Scroll listener with passive flag for performance
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', debounce(onResize, 150), { passive: true });
+
+    // IntersectionObserver for content sections (fallback)
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const step = parseInt(entry.target.dataset.step, 10);
+            if (step && step !== activeStep) {
+              updateActiveStep(step);
+            }
+          }
+        });
+      }, { rootMargin: '-40% 0px -40% 0px', threshold: 0 });
+
+      contentSections.forEach(section => observer.observe(section));
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', onKeydown);
+  }
+
+  /* ==================== Scroll Handling ==================== */
+  function onScroll() {
+    if (isScrolling) return;
+    isScrolling = true;
+
+    rafId = requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      scrollDirection = scrollY > lastScrollY ? 1 : -1;
+      lastScrollY = scrollY;
+
+      updatePointerPosition(scrollY);
+      updateProgressBar();
+
+      isScrolling = false;
+    });
+  }
+
+  function updatePointerPosition(scrollY) {
+    if (symbolPositions.length === 0) return;
+
+    // Calculate which symbol is currently at viewport center
+    const viewportCenter = scrollY + window.innerHeight / 2;
+
+    // Find the closest symbol to viewport center
+    let closestIndex = 0;
+    let minDistance = Infinity;
+
+    symbolPositions.forEach((pos, i) => {
+      const distance = Math.abs(pos.centerY - viewportCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = i;
+      }
+    });
+
+    const targetStep = closestIndex + 1;
+
+    // Update active step if changed
+    if (targetStep !== activeStep) {
+      updateActiveStep(targetStep);
+    }
+
+    // Smoothly move pointer to the active symbol's center
+    const activePos = symbolPositions[activeStep - 1];
+    if (activePos) {
+      pointer.style.top = `${activePos.centerY}px`;
+    }
+  }
+
+  function updateProgressBar() {
+    const componentTop = component.offsetTop;
+    const componentHeight = component.offsetHeight;
+    const windowHeight = window.innerHeight;
+    const scrollY = window.scrollY;
+
+    // Calculate progress through the component
+    const start = componentTop - windowHeight;
+    const end = componentTop + componentHeight;
+    const progress = Math.max(0, Math.min(1, (scrollY - start) / (end - start)));
+
+    progressBar.style.transform = `scaleX(${progress})`;
+  }
+
+  /* ==================== Active Step Management ==================== */
+  function updateActiveStep(step) {
+    if (step < 1 || step > symbols.length) return;
+    activeStep = step;
+
+    // Update symbols
+    symbols.forEach((symbol, index) => {
+      const isActive = index + 1 === step;
+      symbol.classList.toggle('active', isActive);
+      symbol.classList.toggle('visible', true); // Keep visible once entered
+    });
+
+    // Update content sections
+    contentSections.forEach((section, index) => {
+      const isActive = index + 1 === step;
+      section.classList.toggle('active', isActive);
+    });
+
+    // Update path stroke
+    if (path) {
+      path.classList.toggle('active', step > 1);
+    }
+
+    // Update pointer glow intensity based on active state
+    pointer.style.boxShadow = `
+      0 0 0 3px var(--bg),
+      0 0 0 5px var(--accent),
+      0 0 ${step === symbols.length ? 30 : 20}px 4px var(--accent-glow)
+    `;
+  }
+
+  /* ==================== Animations ==================== */
+  function animateEntrance() {
+    symbols.forEach((symbol, index) => {
+      setTimeout(() => {
+        symbol.classList.add('visible');
+      }, index * 120);
+    });
+  }
+
+  /* ==================== Keyboard Navigation ==================== */
+  function onKeydown(e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    let newStep = activeStep;
+    if (e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      newStep = Math.min(activeStep + 1, symbols.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      newStep = Math.max(activeStep - 1, 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      newStep = 1;
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      newStep = symbols.length;
+    }
+
+    if (newStep !== activeStep) {
+      scrollToStep(newStep);
+    }
+  }
+
+  function scrollToStep(step) {
+    const pos = symbolPositions[step - 1];
+    if (!pos) return;
+
+    const targetY = pos.centerY + componentRect.top - window.innerHeight / 2;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }
+
+  /* ==================== Utilities ==================== */
+  function debounce(fn, wait) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  function onResize() {
+    calculatePositions();
+    updatePointerPosition(window.scrollY);
+  }
+
+  /* ==================== Public API ==================== */
+  window.FlowchartComponent = {
+    scrollToStep,
+    getActiveStep: () => activeStep,
+    getTotalSteps: () => symbols.length,
+    refresh: () => {
+      calculatePositions();
+      updatePointerPosition(window.scrollY);
+    }
+  };
+
+  /* ==================== Init ==================== */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

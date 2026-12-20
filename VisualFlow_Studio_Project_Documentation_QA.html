@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VisualFlow Studio - Project Documentation Q&amp;A</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    body { font-family: Arial, "Noto Sans", sans-serif; color:#162033; line-height:1.42; font-size:10.5pt; margin:0; }
+    h1 { font-size:26pt; margin:0 0 10mm; color:#12355b; }
+    h2 { font-size:17pt; margin:0 0 5mm; color:#12355b; border-bottom:1px solid #b9c8d6; padding-bottom:3mm; break-before:page; }
+    h3 { font-size:12pt; margin:5mm 0 2mm; color:#1d4f7a; }
+    h4 { font-size:10.5pt; margin:4mm 0 1.5mm; color:#244b66; }
+    p, li { margin:1.5mm 0; }
+    ul, ol { margin:2mm 0 3mm 6mm; padding-left:5mm; }
+    strong { color:#173d5d; }
+    .cover { height:245mm; display:flex; flex-direction:column; justify-content:center; text-align:center; border:2px solid #214a70; padding:18mm; box-sizing:border-box; }
+    .cover h1 { font-size:30pt; margin-bottom:8mm; }
+    .subtitle { font-size:14pt; color:#4c6378; }
+    .meta { margin-top:18mm; font-size:10pt; color:#5d6b78; }
+    .note { background:#eef5fb; border-left:4px solid #3c78a8; padding:4mm; margin:4mm 0; }
+    .question { break-before:page; margin-top:0; }
+    .question:first-of-type { break-before:auto; }
+    .formal, .hinglish { border:1px solid #d5dee7; padding:4mm 5mm; margin:3mm 0 5mm; border-radius:3mm; }
+    .formal { background:#fbfdff; }
+    .hinglish { background:#fffaf4; }
+    .label { display:inline-block; font-weight:bold; margin-bottom:1mm; color:#1d5e91; }
+    .tier { break-before:page; }
+    .toc { break-before:page; }
+    .toc table { width:100%; border-collapse:collapse; }
+    .toc td { border-bottom:1px dotted #aeb9c3; padding:1.8mm 0; }
+    .toc td:last-child { width:20mm; text-align:right; }
+  </style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>VisualFlow Studio</h1>
+  <div class="subtitle">Project Documentation — 33-Question Formal and Hinglish Analysis</div>
+  <div class="meta">
+    Based on the README, implementation source, test suite, and DFD/ER diagram.<br>
+    Prepared 6 December 2026
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Contents</h2>
+  <table>
+    <tr><td>Tier 1: Basic Overview</td><td>Questions 1–7</td></tr>
+    <tr><td>Tier 2: Medium Conceptual Understanding</td><td>Questions 8–18</td></tr>
+    <tr><td>Tier 3: Hard Diagrams and System Design</td><td>Questions 19–25</td></tr>
+    <tr><td>Tier 4: Very Hard Critical Analysis</td><td>Questions 26–33</td></tr>
+  </table>
+  <div class="note"><strong>Documentation note:</strong> A separate report, abstract, Gantt chart, and named team roster were not present in the available project snapshot. Where those items were requested, the answer clearly distinguishes repository evidence from information that cannot be verified.</div>
+</section>
+
+<section class="tier"><h2>Tier 1: Basic Overview</h2>
+
+<article class="question"><h3>1. What is VisualFlow Studio?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>VisualFlow Studio is a browser-based application that represents a program through Pseudocode/source code, a flowchart, and a numbered algorithm. In Pseudocode mode, an in-memory Intermediate Representation (IR) acts as the common model and keeps these views synchronized.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>VisualFlow Studio ek browser-based tool hai jo ek hi program ko code, flowchart aur numbered algorithm ke form mein dikhata hai. Pseudocode mode mein IR central model ki tarah work karta hai aur sabhi views sync rehte hain.</p></div></article>
+
+<article class="question"><h3>2. What problem does it solve?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>It reduces the manual effort of maintaining consistency among code, flowcharts, and algorithms. It also combines editing, execution, stepping, diagnostics, project exploration, DFD/ER generation, and export in a local environment.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Normally code, flowchart aur algorithm alag-alag maintain karne padte hain. VisualFlow mein ek model se sab generate hote hain, isliye mismatch aur repeated work kam hota hai. Saath hi, run, debug aur project analysis bhi browser mein milte hain.</p></div></article>
+
+<article class="question"><h3>3. Which technologies were used in development?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>HTML5, CSS3, Vanilla JavaScript, SVG, browser APIs such as Canvas, Blob, TextDecoder, DecompressionStream and DataView, and a Python optional local static server. It uses no JavaScript framework or build system.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>HTML, CSS aur plain JavaScript main technologies hain. Drawing ke liye SVG, ZIP handling ke liye browser APIs aur execution ke liye JavaScript runtime use hota hai. Python sirf optional local server ke liye hai; React ya koi framework nahi hai.</p></div></article>
+
+<article class="question"><h3>4. What are the three synced views?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The three synchronized views are Code, Flowchart, and Algorithm. Pseudocode provides bidirectional synchronization. JavaScript and Python source modes are visualization-only, and the Project tab is an additional analysis interface.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Teen views hain: Code, Flowchart aur Algorithm. Pseudocode mein teeno bidirectionally sync hote hain. Project tab ek extra analysis workspace hai.</p></div></article>
+
+<article class="question"><h3>5. Which languages are supported for writing and exporting?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>Writing and execution support Pseudocode, JavaScript, and Python. Export generation supports Python, JavaScript/TypeScript, Java, Dart, and C++. JavaScript/Python parsing back from export is not implemented.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Tum Pseudocode, JavaScript ya Python likh sakte ho. Export ke liye Python, JavaScript/TypeScript, Java, Dart aur C++ available hain. Exported real-source code wapas IR mein parse nahi hota.</p></div></article>
+
+<article class="question"><h3>6. Does the system require a server, database, or internet connection?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>No application server, database, or internet connection is required. The optional local server only serves static files and the application can open directly through <code>file://</code>. Database concepts found in project analysis belong to the analyzed project, not to VisualFlow Studio’s own storage.</p></div>
+<div class="hinglish"><span class="label">Conversacional Version</span><p>VisualFlow ko backend server, database ya internet ki zarurat nahi hai. Optional server sirf static files serve karta hai aur direct <code>index.html</code> bhi chal sakta hai.</p></div></article>
+
+<article class="question"><h3>7. What were the specific roles and responsibilities of each team member?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The repository does not contain a team roster or commit-based role assignments. Therefore individual names and responsibilities cannot be stated reliably. Responsibilities can only be mapped to modules: core IR/synchronization, parsing, layout/rendering, execution, project analysis, DFD/ER generation, UI, and testing.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Available files mein team member names ya exact assigned roles nahi milte. Isliye kisi naam ko responsibility assign karna guesswork hoga. Modules ke basis par roles separately identify kiye ja sakte hain.</p></div></article>
+</section>
+
+<section class="tier"><h2>Tier 2: Medium (Conceptual Understanding)</h2>
+
+<article class="question"><h3>8. What is the Intermediate Representation (IR)?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The IR is the canonical in-memory tree of statement objects. Each node stores a unique identifier, semantic type, display symbol, text, optional child blocks, and source or evidence metadata where applicable.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>IR ek normalized statement tree hai. Har node mein semantic type, text, shape aur child statements hoti hain. Pseudocode synchronization ka main source of truth IR hi hai.</p></div></article>
+
+<article class="question"><h3>9. Why was an IR implemented instead of direct conversion between views?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>A direct approach requires pairwise converters and can multiply inconsistencies. The IR allows a universal path: View → Parse → IR → Generate. It separates statement semantics from appearance and avoids three independent formats trying to remain mutually consistent.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Direct conversion se har pair ke liye alag logic chahiye hoti. IR ek central format hai, so ek view se IR aur IR se baaki views directly regenerate ho jaati hain.</p></div></article>
+
+<article class="question"><h3>10. Why was a framework not utilized?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The application was designed to work directly from <code>index.html</code> and from a local static server without npm or compilation. Classic scripts and browser-native APIs avoid module-loader and build dependencies.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>App ko bina build aur npm ke chalana tha. Plain JavaScript se direct file aur local server dono possible hain. Framework se dependencies aur build step aa jaate.</p></div></article>
+
+<article class="question"><h3>11. Why was SVG chosen for flowchart drawing?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>SVG is resolution-independent, selectable, directly manipulable by the DOM, suitable for standalone exports, and naturally integrates with zoom and pan.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>SVG zoom par sharp rehta hai, shapes ko select/trace kar sakte hain aur standalone export bhi milta hai. Printing aur scaling ke liye bhi appropriate hai.</p></div></article>
+
+<article class="question"><h3>12. What is the distinction between the Parser and the Source Parser?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The canonical Parser converts Pseudocode and numbered Algorithm text into the IR. The Source Parser converts real JavaScript or Python source into a visualization-oriented IR. Source parsing is intentionally one-way because it does not preserve arbitrary comments or original formatting.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Normal Parser pseudocode ko IR mein badalta hai. Source Parser JavaScript/Python ko sirf diagram ke liye IR mein badalta hai. Ye reverse synchronization nahi karta.</p></div></article>
+
+<article class="question"><h3>13. What is the function of the Generator, and how does it prevent overwriting user input?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The Generator converts the IR into canonical Code, numbered Algorithm text, target-language exports, and SVG geometry. It tracks the origin view and rewrites only the other views, preserving exact text and caret state in the active editor.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Generator IR se text, export aur SVG banata hai. Jis view mein tum type kar rahe ho, usko overwrite nahi karta. Baaki views hi refresh hoti hain.</p></div></article>
+
+<article class="question"><h3>14. What is the role of the Layout Engine, and why are positions not stored?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The Layout Engine calculates shape dimensions, branch columns, nesting, edge routes, loop back-arrows, and canvas bounds from the IR. Coordinates are derived rather than semantic, so recalculation prevents stale positions after structural edits.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Layout engine IR se shape positions aur arrows calculate karta hai. Positions store nahi karte kyunki har edit ke baad geometry dobara calculate honi chahiye.</p></div></article>
+
+<article class="question"><h3>15. What does the Execution Engine return?</h3>
+<div class="formal"><span class="label">Formal Version</span><p><code>FF.run()</code> returns success status, output, variables, execution trace, runtime or syntax errors, diagnostics, notes, elapsed time, and generated JavaScript where applicable.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Run engine output, variables, trace, errors aur notes return karta hai. Pseudocode trace node-based hota hai aur source modes line-based ho sakte hain.</p></div></article>
+
+<article class="question"><h3>16. Define a DFD and its four primary symbols.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>A DFD represents sources and destinations of data, transformations performed on data, and persistent data stores. Primary symbols are external entity, process, data flow, and data store.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>DFD batata hai data kahan se aa raha hai, kya process ho raha hai aur kahan store ho raha hai. Four main symbols external entity, process, arrow/data flow aur data store hain.</p></div></article>
+
+<article class="question"><h3>17. Define an ER diagram and explain PK and FK.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>An ER diagram represents entities or tables, attributes, keys, and relationships. PK is a primary key, the record identifier. FK is a foreign key that references a key in another table.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>ER diagram tables, columns aur relationships dikhata hai. PK identity hoti hai aur FK doosri table ke PK ko point karti hai.</p></div></article>
+
+<article class="question"><h3>18. What is the purpose of the Project tab?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The Project tab loads folders or ZIP archives, normalizes file paths, detects languages and frameworks, analyzes imports and I/O, discovers schema declarations, attaches source evidence, and generates DFD/ER and source-analysis views.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Project tab poora folder/ZIP browser mein load aur analyze karta hai. Wahan se file tree, language detection, DFD, ER aur evidence milte hain.</p></div></article>
+</section>
+
+<section class="tier"><h2>Tier 3: Hard (Diagrams and System Design)</h2>
+
+<article class="question"><h3>19. Explain DFD Level 0, Level 1, and Level 2.</h3>
+<div class="formal"><span class="label">Formal Version</span><p><strong>Level 0</strong> presents the complete system as one process. <strong>Level 1</strong> divides it into major processes such as editing, execution, import, analysis, and export. <strong>Level 2</strong> decomposes a major process into detailed sub-processes; for example, project analysis becomes normalize, analyze, structure-detect, extract schema, attach evidence, and build diagrams.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Level 0 poora system ek box mein dikhata hai, Level 1 major processes dikhata hai aur Level 2 har major process ko mini steps mein todta hai.</p></div></article>
+
+<article class="question"><h3>20. Clarify D1, D2, and D3—are these actual databases?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>D1, D2, and D3 are logical DFD data stores, not actual database servers. D1 is active IR/session state, D2 is the normalized project snapshot, and D3 is the in-memory schema/analysis model.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Nahi, ye actual SQL databases nahi hain. Ye browser memory ke logical stores hain: active program, project snapshot aur analysis model.</p></div></article>
+
+<article class="question"><h3>21. Explain the breakdown of process 4.0 into 4.1–4.6.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The breakdown separates distinct responsibilities: read/normalize files, analyze source, detect structure, extract schema, attach source evidence, and construct DFD/ER models. This makes inputs, transformations, and evidence traceable.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Process 4.0 ke andar kaafi work tha. 4.1 se 4.6 tak read, analyze, detect, extract, evidence aur final model construction alag steps banaye gaye hain.</p></div></article>
+
+<article class="question"><h3>22. Walk through the main flowchart and invalid-input handling.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The flowchart proceeds from Start through input, processing, validation/decision, output or loop behavior, and End. Invalid Pseudocode keeps the last valid IR and marks the offending line. Empty input stops execution with a clear explanation. Non-numeric or invalid expressions are evaluated as errors. Syntax errors are caught before execution, and runtime errors are attached to exact nodes or source lines.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Flowchart Start se input/process/decision/output tak jata hai aur End par close hota hai. Agar pseudocode mid-edit invalid hai, previous valid flowchart on-screen rehta hai aur red line dikhti hai. Input missing ho to run stop hota hai; runtime/syntax errors exact line par report hoti hain.</p></div></article>
+
+<article class="question"><h3>23. Explain the ER diagram and justify SOURCE_EVIDENCE.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The ER view represents declared entities, attributes, primary/foreign keys, and relationships. SOURCE_EVIDENCE is a reporting concept that associates findings with files, line numbers, snippets, confidence, and evidence classification. It should not be treated as a real application table unless source code explicitly declares it.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>SOURCE_EVIDENCE diagram ko verifiable banata hai. Har detected entity/relationship ke saath file aur line attach ho sakti hai. Ye normally analyzed app ka actual table nahi, balki analysis metadata hai.</p></div></article>
+
+<article class="question"><h3>24. How are ZIP files read without external libraries?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The implementation locates EOCD using a <code>DataView</code>, parses the central directory, resolves local headers, and reads file bytes. Stored entries require no processing. Deflate entries use the browser-native <code>DecompressionStream</code>; unsupported methods and damaged/ZIP64 archives are rejected explicitly.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>ZIP ke binary structures manual parse kiye jaate hain: EOCD, central directory aur local headers. Deflate ke liye browser ka <code>DecompressionStream</code> use hota hai, koi ZIP library nahi lagti.</p></div></article>
+
+<article class="question"><h3>25. How is a runtime error mapped to the exact source line?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>Pseudocode execution attaches <code>ffNode</code> and <code>ffLine</code> to thrown errors. Source execution inserts statement markers, measures wrapper offsets with a probe, and subtracts the offsets from stack-trace line numbers. Python is translated line-for-line, preserving Python line identity.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Pseudocode har node ke saath source line rakhta hai. JS/Python mode mein statement markers aur wrapper offset calculation use hoti hai. Python translation line-for-line hoti hai, isliye exact Python line milti hai.</p></div></article>
+</section>
+
+<section class="tier"><h2>Tier 4: Very Hard (Critical Analysis and Cross-Examination)</h2>
+
+<article class="question"><h3>26. Why is bidirectional sync limited to Pseudocode, and what would JavaScript/Python require?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>Pseudocode has a restricted grammar that can round-trip reliably. JavaScript/Python support arbitrary comments, formatting, closures, imports, operators, and language constructs that cannot be reconstructed losslessly. Full extension requires language-specific AST parsers, lossless source maps, formatting-preserving edits, AST-to-source generators, and comment-preserving bidirectional transformations.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Pseudocode controlled grammar hai, real languages arbitrary syntax aur comments allow karti hain. Bidirectional banane ke liye AST parsers, source maps, comment-preserving generator aur lossless editor behavior chahiye.</p></div></article>
+
+<article class="question"><h3>27. Which is accurate: the abstract or the scope claim?</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The scope statement is more accurate. Bidirectional Pseudocode synchronization is implemented. JavaScript and Python are read-only from the flowchart perspective. A generic abstract statement is correct only if it explicitly qualifies Pseudocode bidirectionality.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Scope accurate hai. Bidirectional claim sirf Pseudocode ke liye true hai. JS aur Python source is truth aur flowchart uski picture hai.</p></div></article>
+
+<article class="question"><h3>28. Resolve the 30-symbol and 14-symbol conflict.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The report's 30 count is the visual symbol palette. The landing page's 14 count refers to semantic node types or the core groups represented in the UI. A statement's semantic type and visual symbol are separate: a process statement can be drawn using many alternative shapes.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>30 shapes hain aur 14 meanings hain. Shape aur statement type alag fields hain. Example: process type ko database ya document shape bhi assign ki ja sakti hai.</p></div></article>
+
+<article class="question"><h3>29. Clarify AI-assisted parser/generator development.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>The repository cannot prove how much AI assistance was used because it contains no prompt history or author-attribution metadata. The parser and generator are custom, manually integrated, tested modules regardless of whether AI assisted drafting. An accurate statement is that AI may have assisted development but final coding and validation remain project work.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Available repo se exact AI vs manual percentage prove nahi hota. Gantt mein AI-assisted ka matlab draft assistance ho sakta hai. Final parser/generator actual code, integrate aur tested implementation hai, isliye fully AI-generated claim safe nahi hai.</p></div></article>
+
+<article class="question"><h3>30. Describe the testing methodology for synchronization.</h3>
+<div class="formal"><span class="label">Formal Version</span><p>Testing includes fixed-point round trips, Code → Algorithm → Code checks, all-symbol checks, nested-block and textless-node cases, lossless scanner tests, editor-mirror invariants, runtime and trace tests, syntax diagnostics, input-queue behavior, export compilation, ZIP/project tests, and ER/DFD anti-hallucination tests. The README reports 133 assertions and nine examples.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Testing mein text generate → parse → regenerate fixed-point checks, awkward syntax, nested blocks, all 30 shapes, runtime trace aur editor invariants cover kiye jaate hain. README ke according 133 assertions aur 9 examples included hain.</p></div></article>
+
+<article class="question"><h3>31. Evaluate the accuracy and limitations of ER/DFD detection.</h3>
+<div class="formal"><span class="label">Formal Version</span><p><strong>Strengths:</strong> evidence-based findings, confidence ratings, source links, anti-hallucination validation, schema readers, foreign-key and junction detection. <strong>Limitations:</strong> dynamic SQL, macros, runtime-created schemas, uncertain framework inference, distributed services, and microservice boundaries are difficult to reconstruct. ER cardinality may remain inferred. DFD output must be treated as source-evidenced analysis, not a complete architectural guarantee.</p></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Detection evidence aur confidence use karta hai, isliye false entities kam karta hai. Lekin dynamic SQL, runtime schema aur complex microservices accurately detect nahi ho sakte. ER/DFD ko strong hints/starting documentation samajhna chahiye, final guarantee nahi.</p></div></article>
+
+<article class="question"><h3>32. What architectural changes would you implement in a rebuild?</h3>
+<div class="formal"><span class="label">Formal Version</span><ol>
+<li>Use TypeScript and typed IR schemas.</li><li>Implement AST parsers for real source languages.</li><li>Add immutable state and command-based undo/redo.</li><li>Add source-map metadata for every generated line.</li><li>Use a Worker/interpreter sandbox instead of direct <code>new Function</code> execution.</li><li>Separate document, project, and layout persistence.</li><li>Create independently packaged parser, layout, analyzer, and export modules.</li><li>Add plugin architecture for languages and schema readers.</li><li>Strengthen formal validation and automated test coverage.</li></ol></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Scratch se banaate to TypeScript, AST parsers, immutable IR, undo/redo aur source maps use karta. Runner ko sandbox mein isolated karta aur modules ko independent packages banaata.</p></div></article>
+
+<article class="question"><h3>33. Trace the processes triggered when one flowchart shape is modified.</h3>
+<div class="formal"><span class="label">Formal Version</span><ol>
+<li>The SVG shape selection creates or opens an inspector target.</li><li><code>FF.find()</code> locates the corresponding IR node.</li><li>The text, type, symbol, condition, or nested children are mutated in the IR.</li><li><code>FF.patchBlocks()</code> restores empty blocks or missing conditions.</li><li>In JavaScript/Python mode, structural mutation is refused to avoid corrupting original source.</li><li>In Pseudocode mode, <code>setProgram()</code> sets the flowchart origin.</li><li><code>FF.genCode()</code> regenerates Pseudocode and <code>FF.genAlgorithm()</code> regenerates numbered text.</li><li>The Layout Engine recalculates dimensions, branches, nesting, and edge routes.</li><li><code>renderFlow()</code> rebuilds the SVG and reapplies selection state.</li><li>The inspector and status bar are refreshed.</li><li>Stale execution results are cleared or marked out of date.</li><li>The final state remains one IR tree with generated projections.</li></ol></div>
+<div class="hinglish"><span class="label">Conversational Version</span><p>Shape edit pe pehle selected IR node milta hai. Phir node ka text/type/symbol/children update hota hai. Empty blocks validate kiye jaate hain. JS/Python mode mein structural edit reject hoti hai. Pseudocode mode mein mutated IR se Code aur Algorithm regenerate hoti hain, Layout engine coordinates recalculates karta hai, SVG rerender hota hai, aur old run state reset hota hai.</p></div></article>
+</section>
+
+</body>
+</html>

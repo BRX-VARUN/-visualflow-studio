@@ -1,0 +1,122 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "flowforge",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "flowforge-fresh",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "flowforge-3",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "flowforge-4",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8768
+    },
+    {
+      "name": "visualflow-5",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8791",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/varun/OneDrive/Desktop/H"
+      ],
+      "port": 8791
+    },
+    {
+      "name": "visualflow-6",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8792",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/varun/OneDrive/Desktop/H"
+      ],
+      "port": 8792
+    },
+    {
+      "name": "visualflow-7",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8793",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/varun/OneDrive/Desktop/H"
+      ],
+      "port": 8793
+    },
+    {
+      "name": "visualflow-8",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8794",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/varun/OneDrive/Desktop/H"
+      ],
+      "port": 8794
+    },
+    {
+      "name": "visualflow-9",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:/Users/varun/OneDrive/Desktop/H/serve.py",
+        "8795",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/varun/OneDrive/Desktop/H"
+      ],
+      "port": 8795
+    }
+  ]
+}

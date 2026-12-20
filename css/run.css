@@ -1,0 +1,241 @@
+/* ==========================================================================
+   run.css — the Code tab as a real editor, and the panel that runs it
+   --------------------------------------------------------------------------
+   The mirror trick: a <pre> painted with colour sits underneath a transparent
+   <textarea>. Every metric that decides where a glyph lands — font, size,
+   line-height, padding, tab-size, white-space — is declared ONCE below for
+   both elements. Change one and the colour slides off the text, so they stay
+   in a single rule on purpose.
+   ========================================================================== */
+
+/* ---------------- shell: editor + dock ---------------------------------- */
+
+.code-shell { flex: 1 1 auto; min-height: 0; display: flex; }
+.code-main  { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.code-toolbar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(#111723, #0d121b);
+  overflow-x: auto;
+}
+.code-toolbar .sep {
+  width: 1px; height: 20px; flex: 0 0 auto;
+  background: var(--line-2);
+  margin: 0 3px;
+}
+.code-toolbar .grow { flex: 1 1 auto; }
+
+/* ---- language switch ---- */
+
+.modes { display: flex; gap: 2px; padding: 2px; flex: 0 0 auto;
+         background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); }
+.mode {
+  font: inherit; font-size: 12.5px;
+  padding: 5px 12px;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0; border-radius: var(--r-sm);
+  cursor: pointer; white-space: nowrap;
+  transition: color var(--t-1), background var(--t-1);
+}
+.mode:hover { color: var(--fg); background: #ffffff0d; }
+.mode.is-active { color: #fff; background: linear-gradient(#3f6ae0, #2f57c9); box-shadow: var(--sh-1); }
+
+.btn.go { border-color: #2f57c9; background: linear-gradient(#3f6ae0, #2f57c9); color: #fff; }
+.btn.go:hover { background: linear-gradient(#4d77ec, #3560d6); border-color: #4b74e6; }
+.btn kbd { font: inherit; font-size: 10.5px; opacity: .72; }
+
+.run-read { font-size: 12px; color: var(--fg-mute); white-space: nowrap; }
+.run-read.is-bad { color: var(--danger); }
+.run-read.is-ok  { color: var(--accent-2); }
+
+/* ---------------- the mirror -------------------------------------------- */
+
+.ed-stack { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
+
+/* ONE rule for both layers — see the note at the top of this file. */
+.ed-stack > textarea,
+.ed-stack > .hl-layer {
+  position: absolute; inset: 0;
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  font: 13px/21px var(--mono);
+  tab-size: 4;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.ed-stack > .hl-layer {
+  overflow: hidden;
+  color: var(--fg);
+  /* Transparent on purpose: the glass "well" behind the editor is painted by
+     .editor-wrap, and a solid colour here would cover it. */
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ed-stack > textarea {
+  z-index: 1;
+  resize: none;
+  background: transparent;
+  /* glass.css sinks every textarea with an inset shadow — over the mirror that
+     would read as a smudge, because this layer sits on top of it. */
+  box-shadow: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--accent);
+  overflow: auto;
+}
+.ed-stack > textarea:focus { outline: none; box-shadow: none; }
+
+/* The selection is painted by the textarea, ON TOP of the coloured mirror, so
+   it has to be translucent or it would hide the very text it selects. */
+.ed-stack > textarea::selection { background: #5b8cff4d; }
+.ed-stack > textarea::-moz-selection { background: #5b8cff4d; }
+
+/* Each line is its own block so a row can carry a full-width background. */
+.hl-layer .ln { display: block; min-height: 21px; }
+.hl-layer .ln.is-step { background: #5eead41f; box-shadow: inset 2px 0 0 var(--accent-2); }
+.hl-layer .ln.is-bad  { background: #f2606a24; box-shadow: inset 2px 0 0 var(--danger); }
+
+/* ---- tokens ---- */
+
+.t-c { color: #5c6b85; font-style: italic; }
+.t-s { color: #8fe3a8; }
+.t-n { color: #f0b132; }
+.t-k { color: #7aa2ff; font-weight: 600; }
+.t-b { color: #5eead4; }
+.t-f { color: #d6c1ff; }
+.t-o { color: #97a4bd; }
+.t-a { color: #f4a8d8; font-weight: 600; }
+.t-m { background: #5b8cff33; border-radius: 2px; box-shadow: 0 0 0 1px #5b8cff66; }
+
+/* ---------------- the run dock ------------------------------------------ */
+
+.dock {
+  flex: 0 0 380px;
+  min-width: 0;
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.dock.is-hidden { display: none; }
+
+.dock-tabs { flex: 0 0 auto; display: flex; border-bottom: 1px solid var(--line); }
+.dock-tab {
+  flex: 1 1 0;
+  font: inherit; font-size: 12.5px;
+  padding: 10px 6px;
+  color: var(--fg-mute);
+  background: transparent;
+  border: 0; border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--t-1), border-color var(--t-1), background var(--t-1);
+}
+.dock-tab:hover { color: var(--fg); background: #ffffff08; }
+.dock-tab.is-active { color: var(--fg); border-bottom-color: var(--accent); }
+.dock-tab .pip {
+  display: inline-block; min-width: 16px;
+  margin-left: 5px; padding: 0 4px;
+  font-size: 10.5px; line-height: 15px;
+  color: var(--bg); background: var(--fg-mute);
+  border-radius: 8px;
+}
+.dock-tab.is-active .pip { background: var(--accent); color: #fff; }
+.dock-tab .pip:empty { display: none; }
+
+.dock-panel { flex: 1 1 auto; min-height: 0; display: none; flex-direction: column; }
+.dock-panel.is-active { display: flex; animation: paneIn var(--t-2) var(--ease) both; }
+
+.dock-note {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 11.5px; line-height: 1.45;
+  color: var(--fg-mute);
+  border-bottom: 1px solid var(--line);
+}
+
+#run-out {
+  flex: 1 1 auto; min-height: 0;
+  margin: 0; padding: 12px 14px;
+  font: 12.5px/19px var(--mono);
+  white-space: pre-wrap; word-break: break-word;
+  overflow: auto;
+  color: var(--fg);
+}
+#run-out .row { display: block; }
+#run-out .err  { color: var(--danger); font-weight: 600; }
+#run-out .note { color: var(--warn); }
+#run-out .ret  { color: var(--accent-3); }
+#run-out .muted { color: var(--fg-mute); }
+#run-out .ask  { color: var(--accent-2); }
+
+#run-in {
+  flex: 1 1 auto; min-height: 0;
+  margin: 0; padding: 12px 14px;
+  border: 0; border-radius: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 12.5px/19px var(--mono);
+  resize: none;
+  white-space: pre;
+}
+#run-in:focus { outline: none; box-shadow: none; }
+
+#run-vars { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 0; }
+.vrow {
+  display: flex; gap: 10px;
+  padding: 5px 14px;
+  font: 12.5px/18px var(--mono);
+  border-bottom: 1px solid #ffffff08;
+}
+.vrow .k { flex: 0 0 auto; color: var(--accent); max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.vrow .v { flex: 1 1 auto; min-width: 0; color: var(--fg-dim); word-break: break-word; }
+.vrow.is-changed { background: #5eead414; }
+.vempty { padding: 14px; font-size: 12px; color: var(--fg-mute); }
+
+/* ---- the step scrubber ---- */
+
+.dock-foot {
+  flex: 0 0 auto;
+  display: none;
+  align-items: center; gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(#111723, #0d121b);
+}
+.dock-foot.is-on { display: flex; }
+.dock-foot .btn { padding: 4px 9px; }
+.dock-foot input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+.dock-foot .at { font-size: 11.5px; color: var(--fg-mute); white-space: nowrap; }
+
+/* ---------------- tracing on the flowchart ------------------------------ */
+/* The canvas is light "paper", so these two borrow the diagram's own ink
+   weights rather than the dark chrome's colours. */
+
+.ff-node.is-trace .ff-body {
+  stroke: #0d9488; stroke-width: 3;
+  filter: drop-shadow(0 2px 6px #0d948866);
+}
+.ff-node.is-trace .ff-deco { stroke: #0d9488; }
+.ff-node.is-trace .ff-body:not(.ff-open) { fill: #ccfbf1; }
+
+.ff-node.is-fail .ff-body {
+  stroke: #dc2626; stroke-width: 3;
+  filter: drop-shadow(0 2px 6px #dc262666);
+}
+.ff-node.is-fail .ff-deco { stroke: #dc2626; }
+.ff-node.is-fail .ff-body:not(.ff-open) { fill: #fee2e2; }
+
+/* ---------------- narrow windows ---------------------------------------- */
+
+@media (max-width: 1000px) {
+  .code-shell { flex-direction: column; }
+  .dock { flex: 0 0 40%; border-left: 0; border-top: 1px solid var(--line); }
+}

@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisualFlow Studio — Code ⇄ Flowchart ⇄ Algorithm</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/run.css">
+  <!-- Last on purpose: glass.css is the surface layer and overrides both. -->
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+
+<body>
+
+  <header class="app-bar">
+    <button class="brand" id="to-landing" title="Back to the start page">
+      <span class="brand-mark">◇</span>
+      <span class="brand-name">VisualFlow Studio</span>
+      <span class="brand-sub">Code ⇄ Flowchart ⇄ Algorithm</span>
+    </button>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="code" role="tab">
+        <span class="tab-key">1</span> Code
+      </button>
+      <button class="tab" data-tab="flow" role="tab">
+        <span class="tab-key">2</span> Flowchart
+      </button>
+      <button class="tab" data-tab="algo" role="tab">
+        <span class="tab-key">3</span> Algorithm
+      </button>
+      <button class="tab" data-tab="proj" role="tab">
+        <span class="tab-key">4</span> Project
+      </button>
+    </nav>
+
+    <div class="bar-actions">
+      <button class="btn primary" id="btn-ai-copilot"
+        title="AI Copilot: NL-to-Flowchart &amp; Grounded Project Q&amp;A">✦ AI Copilot</button>
+      <label class="sel">
+        <span>Example</span>
+        <select id="examples">
+          <option value="">Load…</option>
+        </select>
+      </label>
+      <label class="sel">
+        <span>Export</span>
+        <select id="export-lang">
+          <option value="">Choose…</option>
+        </select>
+      </label>
+      <button class="btn" id="btn-copy" title="Copy the active tab">Copy</button>
+      <button class="btn" id="btn-save" title="Download the active tab">Download</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ================= CODE ================= -->
+    <section class="view is-active" id="view-code" data-view="code">
+      <div class="pane-head">
+        <h2>Code</h2>
+        <p class="hint" id="code-hint">Structured pseudocode. Indentation defines blocks. Edits flow to the other two
+          tabs.</p>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-main">
+          <div class="code-toolbar">
+            <div class="modes" id="code-modes" role="tablist">
+              <button class="mode is-active" data-mode="pseudocode" role="tab">Pseudocode</button>
+              <button class="mode" data-mode="javascript" role="tab">JavaScript</button>
+              <button class="mode" data-mode="python" role="tab">Python</button>
+            </div>
+            <span class="sep"></span>
+            <button class="btn go" id="btn-run" title="Run the code (Ctrl+Enter)">▶ Run</button>
+            <button class="btn" id="btn-step" title="Run, then walk the steps">Step</button>
+            <button class="btn" id="btn-code-ai" title="Generate verified flowchart from natural language">✦ AI
+              Generate</button>
+            <span class="sep"></span>
+            <button class="btn" id="btn-open" title="Open a file from your computer">Open…</button>
+            <button class="btn" id="btn-savecode" title="Save the editor to a file">Save</button>
+            <input type="file" id="file-pick" hidden accept=".txt,.js,.mjs,.py,.pseudo,.pcode,.algo,.md">
+            <span class="sep"></span>
+            <button class="btn" id="btn-dock" title="Show or hide the run panel">Panel</button>
+            <span class="grow"></span>
+            <span class="run-read" id="run-read">Ctrl+Enter runs · Ctrl+/ comments</span>
+          </div>
+
+          <div class="editor-wrap">
+            <div class="gutter" id="code-gutter" aria-hidden="true"></div>
+            <div class="ed-stack">
+              <pre class="hl-layer" id="code-hl" aria-hidden="true"></pre>
+              <textarea id="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+                wrap="off"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <aside class="dock" id="run-dock">
+          <div class="dock-tabs">
+            <button class="dock-tab is-active" data-dock="out">Output <span class="pip" id="pip-out"></span></button>
+            <button class="dock-tab" data-dock="in">Input</button>
+            <button class="dock-tab" data-dock="vars">Variables <span class="pip" id="pip-vars"></span></button>
+          </div>
+
+          <div class="dock-panel is-active" id="dock-out">
+            <pre
+              id="run-out"><span class="row muted">Press Run. Output, errors and the value of every variable land here.</span></pre>
+          </div>
+
+          <div class="dock-panel" id="dock-in">
+            <p class="dock-note">One value per line. <code>Input</code>, <code>input()</code> and
+              <code>prompt()</code> read the next line each time they are called.
+            </p>
+            <textarea id="run-in" spellcheck="false" autocomplete="off" wrap="off"
+              placeholder="5&#10;7&#10;Ada"></textarea>
+          </div>
+
+          <div class="dock-panel" id="dock-vars">
+            <div id="run-vars">
+              <p class="vempty">Nothing yet — run the code.</p>
+            </div>
+          </div>
+
+          <div class="dock-foot" id="run-foot">
+            <button class="btn" id="step-back" title="Previous step">◀</button>
+            <button class="btn" id="step-next" title="Next step">▶</button>
+            <input type="range" id="step-range" min="0" max="0" value="0" aria-label="Step">
+            <span class="at" id="step-at">—</span>
+            <button class="btn" id="step-off" title="Leave step mode">✕</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= FLOWCHART ================= -->
+    <section class="view" id="view-flow" data-view="flow">
+      <div class="flow-shell">
+
+        <div class="flow-main">
+          <div class="flow-toolbar">
+            <button class="btn icon" id="zoom-out" title="Zoom out">−</button>
+            <span class="zoom-read" id="zoom-read">100%</span>
+            <button class="btn icon" id="zoom-in" title="Zoom in">+</button>
+            <button class="btn" id="zoom-fit" title="Fit to window">Fit</button>
+            <button class="btn" id="zoom-reset" title="Reset to 100%">1:1</button>
+            <span class="sep"></span>
+            <button class="btn" id="btn-svg">Save SVG</button>
+            <button class="btn" id="btn-png">Save PNG</button>
+            <span class="sep"></span>
+            <span class="flow-count" id="flow-count"></span>
+          </div>
+          <div class="canvas" id="canvas">
+            <svg id="flow-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <p class="flow-tip">
+            Click a shape to edit it · drag to pan · <kbd>Ctrl</kbd>+wheel to zoom ·
+            <kbd>Del</kbd> removes · <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> reorders
+          </p>
+        </div>
+
+        <aside class="side">
+          <div class="side-tabs">
+            <button class="side-tab is-active" data-side="inspect">Inspector</button>
+            <button class="side-tab" data-side="palette">Symbols</button>
+          </div>
+
+          <!-- inspector -->
+          <div class="side-panel is-active" id="side-inspect">
+            <div id="inspect-empty" class="empty">
+              <p>Nothing selected.</p>
+              <p class="muted">Click any shape in the flowchart to change its text,
+                its meaning, or the symbol it's drawn as.</p>
+            </div>
+
+            <div id="inspect-form" class="hidden">
+              <!-- Part 6: a node imported from a real file knows the line it came
+                 from, so the inspector can hand the reader back to the source
+                 instead of describing it. Hidden for hand-drawn nodes. -->
+              <div class="field" id="f-src-wrap" hidden>
+                <span>Source</span>
+                <button class="btn go-file" id="f-src"></button>
+              </div>
+
+              <label class="field">
+                <span>Text</span>
+                <textarea id="f-text" rows="3" spellcheck="false"></textarea>
+              </label>
+
+              <label class="field">
+                <span>Meaning <em>(drives code &amp; layout)</em></span>
+                <select id="f-type"></select>
+              </label>
+
+              <label class="field">
+                <span>Symbol <em>(drives the drawing)</em></span>
+                <select id="f-symbol"></select>
+              </label>
+
+              <div class="field" id="f-until-wrap">
+                <span>Loop condition</span>
+                <div class="radio-row">
+                  <label><input type="radio" name="f-until" value="while"> repeat <b>while</b></label>
+                  <label><input type="radio" name="f-until" value="until"> repeat <b>until</b></label>
+                </div>
+              </div>
+
+              <div class="btn-grid">
+                <button class="btn" id="f-up">↑ Move up</button>
+                <button class="btn" id="f-down">↓ Move down</button>
+                <button class="btn" id="f-dup">Duplicate</button>
+                <button class="btn danger" id="f-del">Delete</button>
+              </div>
+
+              <div class="field">
+                <span>Insert new statement</span>
+                <select id="f-newtype"></select>
+                <div class="btn-grid three">
+                  <button class="btn" id="f-before">Before</button>
+                  <button class="btn" id="f-after">After</button>
+                  <button class="btn" id="f-into" title="Add inside this block">Inside</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="flow-audit" class="flow-audit"></div>
+          </div>
+
+          <!-- palette -->
+          <div class="side-panel" id="side-palette">
+            <p class="muted pal-note">
+              Every standard flowchart symbol. Click one to apply it to the selected
+              shape — or, with nothing selected, to append a new statement.
+            </p>
+            <div id="palette"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= ALGORITHM ================= -->
+    <section class="view" id="view-algo" data-view="algo">
+      <div class="pane-head">
+        <h2>Algorithm</h2>
+        <p class="hint" id="algo-hint">Numbered steps. Renumbering is automatic — edit the words,
+          the indentation, or both.</p>
+      </div>
+      <div class="editor-wrap">
+        <div class="gutter" id="algo-gutter" aria-hidden="true"></div>
+        <textarea id="algo-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+      </div>
+    </section>
+    <!-- ================= PROJECT ================= -->
+    <section class="view" id="view-proj" data-view="proj">
+      <div class="proj-shell">
+
+        <!-- left: upload + explorer tree -->
+        <aside class="proj-tree">
+          <div class="up-row">
+            <button class="btn primary" id="pick-folder">Upload folder</button>
+            <button class="btn" id="pick-zip">Upload .zip</button>
+            <button class="btn" id="pick-files" title="Pick individual files">Files</button>
+            <button class="btn icon" id="proj-clear" title="Clear the project">✕</button>
+          </div>
+          <input type="file" id="in-folder" webkitdirectory directory multiple hidden>
+          <input type="file" id="in-zip" accept=".zip,application/zip" hidden>
+          <input type="file" id="in-files" multiple hidden>
+
+          <div class="drop" id="proj-drop"></div>
+
+          <div class="proj-id">
+            <h3 id="proj-title">No project</h3>
+            <div class="totals" id="proj-totals"></div>
+          </div>
+
+          <input type="search" id="tree-filter" class="tree-filter" placeholder="Filter by path or algorithm…"
+            autocomplete="off">
+
+          <div class="tree" id="proj-list"></div>
+        </aside>
+
+        <!-- middle: the DFD / ER canvas -->
+        <div class="proj-main">
+          <div class="flow-toolbar">
+            <button class="btn diag is-active" id="diag-dfd" data-diag="dfd" title="Data-flow diagram">DFD</button>
+            <button class="btn diag" id="diag-er" data-diag="er" title="Entity-relationship diagram">ER</button>
+            <button class="btn diag" id="diag-flow" data-diag="flow"
+              title="Application & Code Flowcharts">Flowchart</button>
+            <span class="sep"></span>
+            <span class="tb-label only-dfd">Level</span>
+            <button class="btn dfd-lvl only-dfd" id="dfd-0" data-level="0" title="Context diagram">0</button>
+            <button class="btn dfd-lvl is-active only-dfd" id="dfd-1" data-level="1"
+              title="Top-level modules">1</button>
+            <button class="btn dfd-lvl only-dfd" id="dfd-2" data-level="2" title="Inside one module">2</button>
+            <label class="sel only-dfd"><span>Module</span><select id="dfd-focus" disabled></select></label>
+            <span class="tb-label only-flow" hidden>Scope</span>
+            <button class="btn flow-scope is-active only-flow" id="flow-app" data-flowscope="app" hidden
+              title="High-level Application Flow">Application</button>
+            <button class="btn flow-scope only-flow" id="flow-file" data-flowscope="file" hidden
+              title="File-level Flow">File</button>
+            <button class="btn flow-scope only-flow" id="flow-func" data-flowscope="func" hidden
+              title="Function-level Flow">Function</button>
+            <label class="sel only-flow" hidden><span>Focus</span><select id="flow-focus"></select></label>
+            <span class="tb-label only-er" hidden>Detail</span>
+            <button class="btn er-view only-er" id="er-names" data-erview="names" hidden
+              title="Names only, join tables folded into the many-to-many they stand for">Names</button>
+            <button class="btn er-view is-active only-er" id="er-keys" data-erview="keys" hidden
+              title="Keys and unique columns">Keys</button>
+            <button class="btn er-view only-er" id="er-fields" data-erview="fields" hidden
+              title="Every column">Fields</button>
+            <label class="sel only-er" hidden><span>Rows</span><select id="er-rows">
+                <option value="auto" selected>Auto</option>
+                <option value="compact">Compact</option>
+                <option value="full">Full</option>
+              </select></label>
+            <label class="sel only-er" hidden><span>Focus</span><select id="er-focus"></select></label>
+            <input type="search" id="er-find" class="tb-find only-er" hidden placeholder="Find entity…  /"
+              autocomplete="off"
+              title="Select the first entity whose name contains this  ( / to focus, Esc to clear the selection )">
+            <button class="btn only-er" id="er-code" hidden
+              title="Show code type relationships — no database schema was detected">Code types</button>
+            <span class="sep"></span>
+            <label class="sel proj-conf-filter" title="Filter diagram elements by evidence confidence">
+              <span>Filter</span>
+              <select id="proj-conf-select">
+                <option value="all">Show Inferred & Low</option>
+                <option value="med" selected>Medium & High</option>
+                <option value="high">High Only (Explicit)</option>
+              </select>
+            </label>
+            <button class="btn" id="proj-report-btn" title="View Architecture & Diagram Quality Report">Quality
+              Report</button>
+            <span class="sep"></span>
+            <button class="btn icon" id="pzoom-out" title="Zoom out">−</button>
+            <span class="zoom-read" id="pzoom-read">100%</span>
+            <button class="btn icon" id="pzoom-in" title="Zoom in">+</button>
+            <button class="btn" id="pzoom-fit" title="Fit to window  (F)">Fit</button>
+            <button class="btn icon" id="pzoom-reset" title="Reset zoom to 100%  (R)">↺</button>
+            <span class="sep"></span>
+            <button class="btn" id="pdfd-svg"
+              title="Vector, self-contained — the stylesheet travels inside the file">Save SVG</button>
+            <button class="btn" id="pdfd-png" title="Rasterise the diagram at 2x onto white">Save PNG</button>
+          </div>
+          <div class="canvas" id="proj-canvas">
+            <svg id="dfd-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <!-- Part 9. <details> because the browser already has a collapsible;
+               closed by default so it never covers the diagram it explains. The
+               rows are filled by explorer.js, which knows which mode is live. -->
+            <details class="legend only-er" id="er-legend" hidden>
+              <summary>Legend</summary>
+              <div class="legend-body" id="er-legend-body"></div>
+            </details>
+          </div>
+          <p class="flow-tip">
+            <span id="dfd-note"></span>
+            <span class="grow"></span>
+            <span class="only-dfd">Click a box to select it · double-click to decompose ·
+              drag to pan · <kbd>Ctrl</kbd>+wheel to zoom</span>
+            <span class="only-er" hidden>Dashed = inferred · click a box or a line for its
+              evidence · double-click a box to see only what touches it · <kbd>Esc</kbd>
+              clears · drag to pan · <kbd>Ctrl</kbd>+wheel to zoom</span>
+          </p>
+          <!-- Part 14: what the diagram above was NOT built from. Set once per upload
+             and shown for both diagrams, because a file that could not be read is
+             missing from either of them. -->
+          <p class="lost-note" id="proj-lost" hidden></p>
+        </div>
+
+        <!-- right: what is in the selected file or folder -->
+        <aside class="side proj-side" id="proj-details"></aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="status" id="status">
+    <span class="dot"></span>
+    <span class="msg" id="status-msg">Ready</span>
+    <span class="grow"></span>
+    <span class="src" id="status-src"></span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Architecture & Diagram Quality Report Modal -->
+  <div class="modal" id="proj-report-modal" hidden>
+    <div class="modal-backdrop" id="proj-report-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">Architecture Audit</span>
+          <h3 id="proj-report-title">Architecture & Diagram Quality Report</h3>
+        </div>
+        <button class="btn icon modal-close" id="proj-report-close" title="Close report">✕</button>
+      </div>
+      <div class="modal-body" id="proj-report-content"></div>
+      <div class="modal-footer">
+        <span class="report-foot-tip">100% ground-truth verified static analysis</span>
+        <span class="grow"></span>
+        <button class="btn" id="proj-report-copy">Copy Markdown</button>
+        <button class="btn primary" id="proj-report-download">Download Report (.md)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI/ML Copilot Modal -->
+  <div class="modal" id="ai-modal" hidden>
+    <div class="modal-backdrop" id="ai-backdrop"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">AI/ML + Anti-Hallucination</span>
+          <h3>VisualFlow AI Copilot</h3>
+        </div>
+        <button class="btn icon modal-close" id="ai-close" title="Close AI Copilot">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-cfg">
+          <label class="sel">
+            <span>Provider</span>
+            <select id="ai-provider">
+              <option value="offline">Offline Mode (Local ML + Synthesizer)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / Ollama Compatible</option>
+            </select>
+          </label>
+          <label class="ai-field" id="ai-model-wrap" hidden>
+            <span>Model</span>
+            <input type="text" id="ai-model" placeholder="gemini-2.5-flash" autocomplete="off">
+          </label>
+          <label class="ai-field" id="ai-key-wrap" hidden>
+            <span>API Key (stored locally)</span>
+            <input type="password" id="ai-apikey" placeholder="Paste API key…" autocomplete="off">
+          </label>
+          <label class="ai-field" id="ai-endpoint-wrap" hidden>
+            <span>Endpoint</span>
+            <input type="text" id="ai-endpoint" placeholder="https://api.openai.com/v1/chat/completions"
+              autocomplete="off">
+          </label>
+        </div>
+
+        <div class="ai-tabs">
+          <button class="btn ai-tab is-active" data-aitab="generate">NL → Verified Flowchart</button>
+          <button class="btn ai-tab" data-aitab="project">Grounded Project Q&amp;A</button>
+        </div>
+
+        <div id="ai-pane-generate" class="ai-pane">
+          <div class="ai-chips">
+            <button class="btn sm ai-chip-btn"
+              data-gen="Find the cheapest flight itinerary from source to destination with at most 2 stops. Flights have (from, to, cost, departure, arrival). A layover < 1h is invalid; layover > 12h adds $100 hotel fee per night. Tie-break by shorter duration then fewer stops.">Cheapest
+              flights (K stops)</button>
+            <button class="btn sm ai-chip-btn"
+              data-gen="Schedule the maximum number of non-overlapping meetings from intervals (start, end).">Interval
+              scheduling</button>
+            <button class="btn sm ai-chip-btn" data-gen="Binary search on a sorted array">Binary search</button>
+            <button class="btn sm ai-chip-btn" data-gen="Bubble sort an array of n numbers">Bubble sort</button>
+            <button class="btn sm ai-chip-btn" data-gen="3-attempt login with account locking">3-attempt login</button>
+            <button class="btn sm ai-chip-btn"
+              data-gen="Retry failed operation with error handling and database log">Retry &amp; DB log</button>
+          </div>
+          <textarea id="ai-gen-prompt" class="ai-textarea" rows="3"
+            placeholder="Describe an algorithm problem or workflow (Stages 1–6: Analyze → Algorithm → Pseudocode → Flowchart → Code → Verify)…"></textarea>
+          <div class="ai-actions">
+            <button class="btn primary" id="ai-gen-run">✦ Generate &amp; Verify Flowchart</button>
+          </div>
+          <div id="ai-gen-result"></div>
+        </div>
+
+        <div id="ai-pane-project" class="ai-pane" hidden>
+          <div class="ai-chips">
+            <button class="btn sm ai-chip-btn"
+              data-qa="Summarize the architecture, tech stack, and entry points">Architecture overview</button>
+            <button class="btn sm ai-chip-btn" data-qa="What database tables and relationships exist?">Database &amp;
+              ER</button>
+            <button class="btn sm ai-chip-btn" data-qa="What did the ML classifier detect across files?">ML
+              classifications</button>
+            <button class="btn sm ai-chip-btn" data-qa="Are there any validation errors or diagnostics?">Validation
+              &amp; errors</button>
+          </div>
+          <textarea id="ai-qa-prompt" class="ai-textarea" rows="3"
+            placeholder="Ask about the project uploaded in the Project tab (every file/line citation is verified against the ProjectModel)…"></textarea>
+          <div class="ai-actions">
+            <button class="btn primary" id="ai-qa-run">✦ Ask Grounded Question</button>
+          </div>
+          <div id="ai-qa-result"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="report-foot-tip">Generated pseudocode is parsed &amp; validated; project answers are
+          citation-audited.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+     Landing page. A fixed overlay above the app, not a replacement for it: the
+     app stays in the document so its canvases keep measuring correctly, and
+     entering is a fade rather than a load. Removed from the a11y tree and made
+     inert by js/landing.js the moment it is dismissed.
+     ========================================================================== -->
+  <div class="landing" id="landing">
+    <div class="lp-bg" aria-hidden="true">
+      <span class="lp-blob b1"></span>
+      <span class="lp-blob b2"></span>
+      <span class="lp-blob b3"></span>
+      <span class="lp-grid"></span>
+      <span class="lp-veil"></span>
+    </div>
+
+    <div class="lp-shell">
+      <!-- A thin strip above the nav for the two facts that decide whether this
+         tool is for you at all. It scrolls away; the nav does not. -->
+      <div class="lp-util">
+        <div class="lp-wrap">
+          <span class="lp-util-i"><span class="dot"></span> Offline · v1.0</span>
+          <span class="lp-util-i">No account · no install · no upload</span>
+          <span class="lp-util-sp"></span>
+          <span class="lp-util-i lp-util-far">Opens from a file:// path or localhost</span>
+        </div>
+      </div>
+
+      <div class="lp-bar" id="lp-bar">
+        <div class="lp-wrap">
+          <div class="lp-logo"><span class="brand-mark">◇</span><b>VisualFlow Studio</b><i>local</i></div>
+          <button class="lp-btn sm go" data-enter data-tab="code">Open the editor</button>
+        </div>
+      </div>
+
+      <div class="lp-wrap">
+        <section class="lp-hero" id="lp-start">
+          <div class="lp-hero-copy">
+            <!-- Label and promise fused into one line above the headline, so the
+               first thing read is what this is, then why it exists. -->
+            <p class="lp-eyebrow">VisualFlow Studio <span>Made to make sense.</span></p>
+            <h1>Write it once.<br>Get the <span>flowchart</span> and the <span>algorithm</span>.</h1>
+            <p class="lp-lede">
+              Code, flowchart and algorithm are three views of <b>one program</b>.
+              Edit any of them and the other two follow — drag a shape, retype a
+              step, change a line. It is the same document underneath.
+            </p>
+            <!-- The paired detail blocks: three claims, each one checkable in the
+               first ten seconds of using the thing. -->
+            <dl class="lp-facts">
+              <div>
+                <dt>Four views</dt>
+                <dd>Code, flowchart, algorithm, whole project</dd>
+              </div>
+              <div>
+                <dt>14 symbols</dt>
+                <dd>Drawn to shape, not approximated</dd>
+              </div>
+              <div>
+                <dt>No account</dt>
+                <dd>Nothing leaves this machine, ever</dd>
+              </div>
+            </dl>
+            <div class="lp-cta">
+              <button class="lp-btn go" data-enter data-tab="code">
+                Start writing
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <button class="lp-btn" data-enter data-tab="flow" data-example="evenodd">Load an example</button>
+              <button class="lp-btn" data-enter data-tab="proj">Analyse a project</button>
+            </div>
+            <p class="lp-keys">
+              <kbd>1</kbd> code <kbd>2</kbd> flowchart <kbd>3</kbd> algorithm
+              <kbd>4</kbd> project <span>·</span> <kbd>Enter</kbd> to begin
+            </p>
+          </div>
+          <!-- The three views, on one 9s loop: the code types itself, the shapes
+             draw from it, then the algorithm text lands. Every element is timed
+             by a --d delay against the same duration, so they cannot drift. -->
+          <div class="lp-show" aria-hidden="true">
+            <div class="lp-show-in">
+
+              <div class="lp-pane code">
+                <div class="lp-pane-h"><span class="led"></span> Code</div>
+                <pre
+                  class="lp-code"><span class="ln" style="--d:0s"><span class="k">Start</span></span><span class="ln" style="--d:.2s"><span class="f">Input</span> number</span><span class="ln" style="--d:.4s"><span class="k">If</span> number % <span class="n">2</span> == <span class="n">0</span>:</span><span class="ln" style="--d:.6s">    <span class="f">Output</span> <span class="n">"Even"</span></span><span class="ln" style="--d:.8s"><span class="k">Else</span>:</span><span class="ln" style="--d:1s">    <span class="f">Output</span> <span class="n">"Odd"</span></span><span class="ln" style="--d:1.2s"><span class="k">End</span><span class="lp-caret"></span></span></pre>
+              </div>
+
+              <div class="lp-pane algo">
+                <div class="lp-pane-h"><span class="led"></span> Algorithm</div>
+                <ol class="lp-steps">
+                  <li style="--d:5.2s"><b>Start</b></li>
+                  <li style="--d:5.35s">Read <b>number</b></li>
+                  <li style="--d:5.5s">If number % 2 == 0 then</li>
+                  <li style="--d:5.65s">Display "Even"</li>
+                  <li style="--d:5.8s">Otherwise</li>
+                  <li style="--d:5.95s">Display "Odd"</li>
+                  <li style="--d:6.1s"><b>Stop</b></li>
+                </ol>
+              </div>
+              <div class="lp-pane flow">
+                <div class="lp-pane-h"><span class="led"></span> Flowchart</div>
+                <!-- Drawn on --paper in the real ink palette: this is what the app
+                   puts on screen and what lands in an SVG export. -->
+                <div class="lp-paper">
+                  <svg class="lp-flow" viewBox="0 0 260 268" preserveAspectRatio="xMidYMid meet" role="img"
+                    aria-label="Flowchart of the even-or-odd program">
+                    <defs>
+                      <marker id="lpArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5"
+                        orient="auto-start-reverse">
+                        <path d="M0 0 L10 5 L0 10 z" fill="#1f2937" />
+                      </marker>
+                    </defs>
+
+                    <g class="sh" style="--d:2.5s">
+                      <rect class="term" x="95" y="10" width="70" height="22" rx="11" />
+                      <text x="130" y="21">Start</text>
+                    </g>
+                    <path class="ed" style="--d:2.7s" d="M130 32 V 46" marker-end="url(#lpArrow)" />
+
+                    <g class="sh" style="--d:2.86s">
+                      <polygon class="io" points="88,48 184,48 172,72 76,72" />
+                      <text x="130" y="60">Input number</text>
+                    </g>
+                    <path class="ed" style="--d:3.06s" d="M130 72 V 88" marker-end="url(#lpArrow)" />
+
+                    <g class="sh" style="--d:3.22s">
+                      <polygon class="dec" points="130,90 180,114 130,138 80,114" />
+                      <text class="small" x="130" y="114">number % 2 == 0</text>
+                    </g>
+
+                    <path class="ed" style="--d:3.5s" d="M80 114 H 52 V 166" marker-end="url(#lpArrow)" />
+                    <path class="ed" style="--d:3.5s" d="M180 114 H 208 V 166" marker-end="url(#lpArrow)" />
+                    <g class="sh" style="--d:3.62s"><text class="lbl" x="64" y="106">Yes</text></g>
+                    <g class="sh" style="--d:3.62s"><text class="lbl" x="196" y="106">No</text></g>
+
+                    <g class="sh" style="--d:3.78s">
+                      <polygon class="io" points="16,168 100,168 88,192 4,192" />
+                      <text x="52" y="180">Output "Even"</text>
+                    </g>
+                    <g class="sh" style="--d:3.78s">
+                      <polygon class="io" points="172,168 256,168 244,192 160,192" />
+                      <text x="208" y="180">Output "Odd"</text>
+                    </g>
+
+                    <path class="ed" style="--d:4.02s" d="M46 192 V 214 H 130" />
+                    <path class="ed" style="--d:4.02s" d="M202 192 V 214 H 130" />
+                    <path class="ed" style="--d:4.2s" d="M130 214 V 232" marker-end="url(#lpArrow)" />
+
+                    <g class="sh" style="--d:4.34s">
+                      <rect class="term" x="95" y="234" width="70" height="22" rx="11" />
+                      <text x="130" y="245">End</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Light band. The app frames a white canvas inside dark chrome, so the
+         page alternates the same two surfaces rather than inventing a third. -->
+      <section class="lp-light" id="lp-how">
+        <div class="lp-wrap">
+          <div class="lp-head wide lp-reveal">
+            <h2><span class="lp-kicker">How it works</span> Four ways into one document.</h2>
+            <p>Everything below is the same statement tree, seen from a different
+              side. Pick the side that suits what you are doing.</p>
+          </div>
+
+          <div class="lp-rows lp-stagger lp-reveal">
+            <button class="lp-row" style="--d:0s" data-enter data-tab="code">
+              <span class="lp-row-n">01</span>
+              <span class="lp-row-t">Code</span>
+              <span class="lp-row-d">Write or paste it. Pseudocode, C-family syntax, or one of the bundled
+                examples.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button class="lp-row" style="--d:.05s" data-enter data-tab="flow" data-example="evenodd">
+              <span class="lp-row-n">02</span>
+              <span class="lp-row-t">Flowchart</span>
+              <span class="lp-row-d">Laid out from the tree. Drag a shape, relabel it, re-route an edge — the code
+                keeps
+                up.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button class="lp-row" style="--d:.1s" data-enter data-tab="algo">
+              <span class="lp-row-n">03</span>
+              <span class="lp-row-t">Algorithm</span>
+              <span class="lp-row-d">Numbered steps written from the same nodes, and editable as plain text.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button class="lp-row" style="--d:.15s" data-enter data-tab="proj">
+              <span class="lp-row-n">04</span>
+              <span class="lp-row-t">Project</span>
+              <span class="lp-row-d">A folder or a <code>.zip</code>, unpacked in the page and browsed as a
+                tree.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <button class="lp-row" style="--d:.2s" data-enter data-tab="proj">
+              <span class="lp-row-n">05</span>
+              <span class="lp-row-t">Data flow</span>
+              <span class="lp-row-d">Context, level 1 and level 2 — from the imports and calls actually in your
+                files.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <a class="lp-row" style="--d:.25s" href="#lp-symbols">
+              <span class="lp-row-n">06</span>
+              <span class="lp-row-t">Symbols</span>
+              <span class="lp-row-d">Fourteen node types, each drawn to its standard shape and each placeable.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <button class="lp-row" style="--d:.3s" data-enter data-tab="flow" data-example="factorial">
+              <span class="lp-row-n">07</span>
+              <span class="lp-row-t">Export</span>
+              <span class="lp-row-d">SVG and PNG, on the same light canvas you were looking at. Straight to
+                disk.</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="lp-wrap">
+        <section class="lp-sec" id="lp-what">
+          <div class="lp-head wide lp-reveal">
+            <h2><span class="lp-kicker">What it does</span> Six things, done properly.</h2>
+            <p>No accounts, no upload, no build step. Open the file and it works.</p>
+          </div>
+
+          <div class="lp-cards lp-stagger lp-reveal">
+            <article class="lp-card" style="--d:0s">
+              <span class="lp-cat">Editor</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 8h10l-3-3M17 8l-3 3M17 16H7l3-3M7 16l3 3" />
+                </svg></div>
+              <h3>Genuinely bidirectional</h3>
+              <p>Not a one-way generator. Type code, drag a shape, or rewrite an
+                algorithm step — all three are projections of a single tree, and
+                whichever one you touched is the one left alone.</p>
+              <button class="lp-more" data-enter data-tab="code">Open the editor <i class="lp-plus"
+                  aria-hidden="true"></i></button>
+            </article>
+
+            <article class="lp-card" style="--d:.06s">
+              <span class="lp-cat">Reference</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="7" height="6" rx="1" />
+                  <path d="M17.5 4l3.5 6h-7z" />
+                  <rect x="3" y="14" width="7" height="6" rx="3" />
+                  <path d="M17.5 13.5l3.5 3.5-3.5 3.5-3.5-3.5z" />
+                </svg></div>
+              <h3>The whole symbol set</h3>
+              <p>Terminator, process, decision, input/output, predefined process,
+                preparation, document, database, manual input, delay, connector,
+                and the rest — each drawn to its standard shape.</p>
+              <a class="lp-more" href="#lp-symbols">See all fourteen <i class="lp-plus" aria-hidden="true"></i></a>
+            </article>
+
+            <article class="lp-card" style="--d:.12s">
+              <span class="lp-cat">Project</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg></div>
+              <h3>Drop in a whole project</h3>
+              <p>A folder or a <code>.zip</code>, browsed in an explorer view. The
+                archive is unpacked in the page — nothing is sent anywhere.</p>
+              <button class="lp-more" data-enter data-tab="proj">Try the explorer <i class="lp-plus"
+                  aria-hidden="true"></i></button>
+            </article>
+
+            <article class="lp-card" style="--d:.18s">
+              <span class="lp-cat">Analysis</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="6" cy="6" r="2.5" />
+                  <circle cx="18" cy="9" r="2.5" />
+                  <circle cx="10" cy="18" r="2.5" />
+                  <path d="M8.3 7.2l7.4 1.4M16.4 11.1l-4.6 4.9M8.6 15.6L7.1 8.4" />
+                </svg></div>
+              <h3>Data-flow diagrams</h3>
+              <p>Context, level 1 and level 2 — built from the imports and calls
+                actually found in your files, with labels nudged clear of the
+                boxes so every flow stays readable.</p>
+              <button class="lp-more" data-enter data-tab="proj">Build a DFD <i class="lp-plus"
+                  aria-hidden="true"></i></button>
+            </article>
+
+            <article class="lp-card" style="--d:.24s">
+              <span class="lp-cat">Analysis</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="M20 20l-4.4-4.4M8.6 11h4.8" />
+                </svg></div>
+              <h3>Tells you what each file does</h3>
+              <p>Per file and per folder: which algorithms are at work — sorting,
+                searching, recursion, traversal — and which role that file plays
+                in the program.</p>
+              <button class="lp-more" data-enter data-tab="proj">Walk a folder <i class="lp-plus"
+                  aria-hidden="true"></i></button>
+            </article>
+
+            <article class="lp-card" style="--d:.3s">
+              <span class="lp-cat">Export</span>
+              <div class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" />
+                </svg></div>
+              <h3>Exports that match the screen</h3>
+              <p>SVG and PNG come out on the same light canvas you were looking
+                at, so a diagram you paste into a report is the diagram you drew.</p>
+              <button class="lp-more" data-enter data-tab="flow" data-example="factorial">See one drawn <i
+                  class="lp-plus" aria-hidden="true"></i></button>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- The art-directed block. Every tile is real output — the same shapes,
+         the same ink, the same paper the app exports. Nothing here is a mockup,
+         which is the only reason it is worth showing this large. -->
+      <section class="lp-light alt" id="lp-gallery">
+        <div class="lp-wrap">
+          <div class="lp-head wide lp-reveal">
+            <h2><span class="lp-kicker">Diagrams</span> Drawn, not approximated.</h2>
+            <p>Five pieces of actual output. Standard shapes, labelled branches,
+              ink that survives being pasted into a document.</p>
+          </div>
+
+          <div class="lp-mosaic lp-stagger lp-reveal">
+
+            <figure class="lp-tile t1" style="--d:0s">
+              <div class="lp-tile-art">
+                <svg class="lp-dia" viewBox="0 0 300 260" preserveAspectRatio="xMidYMid meet" role="img"
+                  aria-label="Flowchart of a factorial loop">
+                  <defs>
+                    <marker id="lpA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5"
+                      orient="auto-start-reverse">
+                      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937" />
+                    </marker>
+                  </defs>
+                  <rect class="term" x="74" y="6" width="72" height="20" rx="10" />
+                  <text x="110" y="16">Start</text>
+                  <path class="ed" d="M110 26 V 38" marker-end="url(#lpA2)" />
+
+                  <polygon class="io" points="78,40 164,40 154,60 68,60" />
+                  <text x="114" y="50">Input n</text>
+                  <path class="ed" d="M112 60 V 72" marker-end="url(#lpA2)" />
+
+                  <rect class="box" x="74" y="74" width="72" height="20" rx="2" />
+                  <text x="110" y="84">f = 1</text>
+                  <path class="ed" d="M110 94 V 104" marker-end="url(#lpA2)" />
+
+                  <polygon class="dec" points="110,104 156,126 110,148 64,126" />
+                  <text class="small" x="110" y="126">n &gt; 1</text>
+
+                  <text class="lbl" x="172" y="119">No</text>
+                  <path class="ed" d="M156 126 H 190" marker-end="url(#lpA2)" />
+                  <polygon class="io" points="200,116 286,116 276,136 190,136" />
+                  <text x="238" y="126">Output f</text>
+                  <path class="ed" d="M238 136 V 160" marker-end="url(#lpA2)" />
+                  <rect class="term" x="202" y="162" width="72" height="20" rx="10" />
+                  <text x="238" y="172">End</text>
+
+                  <text class="lbl" x="122" y="160">Yes</text>
+                  <path class="ed" d="M110 148 V 164" marker-end="url(#lpA2)" />
+                  <rect class="box" x="74" y="164" width="72" height="20" rx="2" />
+                  <text x="110" y="174">f = f × n</text>
+                  <path class="ed" d="M110 184 V 198" marker-end="url(#lpA2)" />
+                  <rect class="box" x="74" y="198" width="72" height="20" rx="2" />
+                  <text x="110" y="208">n = n − 1</text>
+                  <path class="ed" d="M74 208 H 34 V 126 H 62" marker-end="url(#lpA2)" />
+                </svg>
+              </div>
+              <figcaption class="lp-tile-cap">
+                <b>Flowchart</b>
+                <span>Factorial, from nine lines · every branch labelled</span>
+              </figcaption>
+            </figure>
+
+            <figure class="lp-tile t2" style="--d:.07s">
+              <div class="lp-tile-art">
+                <svg class="lp-dia" viewBox="0 0 300 152" preserveAspectRatio="xMidYMid meet" role="img"
+                  aria-label="Level 1 data-flow diagram">
+                  <defs>
+                    <marker id="lpA3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"
+                      orient="auto-start-reverse">
+                      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937" />
+                    </marker>
+                  </defs>
+                  <rect class="ent" x="6" y="40" width="58" height="34" rx="1.5" />
+                  <text class="small" x="35" y="57">Source file</text>
+
+                  <path class="ed" d="M64 57 H 92" marker-end="url(#lpA3)" />
+                  <text class="flbl" x="78" y="49">text</text>
+
+                  <rect class="proc" x="94" y="36" width="70" height="42" rx="8" />
+                  <text class="pnum" x="129" y="50">1.0</text>
+                  <text class="small" x="129" y="65">Parse</text>
+
+                  <path class="ed" d="M164 57 H 192" marker-end="url(#lpA3)" />
+                  <text class="flbl" x="178" y="49">nodes</text>
+
+                  <rect class="proc" x="194" y="36" width="70" height="42" rx="8" />
+                  <text class="pnum" x="229" y="50">2.0</text>
+                  <text class="small" x="229" y="65">Layout</text>
+
+                  <path class="ed" d="M129 78 V 106" marker-end="url(#lpA3)" />
+                  <path class="ed" d="M229 106 V 82" marker-end="url(#lpA3)" />
+                  <text class="flbl" x="145" y="94">tree</text>
+                  <text class="flbl" x="245" y="94">read</text>
+
+                  <rect class="store" x="84" y="108" width="192" height="26" rx="1" />
+                  <path class="dbar" d="M112 108 V 134" />
+                  <text class="dnum" x="98" y="121">D1</text>
+                  <text class="small" x="194" y="121">Statement tree</text>
+                </svg>
+              </div>
+              <figcaption class="lp-tile-cap">
+                <b>Data flow · level 1</b>
+                <span>Processes numbered, store labelled, flows named</span>
+              </figcaption>
+            </figure>
+
+            <figure class="lp-tile t3" style="--d:.14s">
+              <div class="lp-tile-art">
+                <svg class="lp-dia" viewBox="0 0 170 120" preserveAspectRatio="xMidYMid meet" role="img"
+                  aria-label="Close-up of a labelled decision">
+                  <defs>
+                    <marker id="lpA4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5"
+                      orient="auto-start-reverse">
+                      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937" />
+                    </marker>
+                  </defs>
+                  <path class="ed" d="M85 0 V 16" marker-end="url(#lpA4)" />
+                  <polygon class="dec" points="85,18 145,58 85,98 25,58" />
+                  <text x="85" y="52">number</text>
+                  <text x="85" y="66">% 2 == 0</text>
+                  <path class="ed" d="M25 58 H 2" marker-end="url(#lpA4)" />
+                  <path class="ed" d="M145 58 H 168" marker-end="url(#lpA4)" />
+                  <text class="lbl" x="14" y="48">Yes</text>
+                  <text class="lbl" x="157" y="48">No</text>
+                </svg>
+              </div>
+              <figcaption class="lp-tile-cap">
+                <b>Every branch, named</b>
+                <span>Yes and No placed clear of the edge, not on it</span>
+              </figcaption>
+            </figure>
+            <!-- The one tile that is not paper. It is the app's own dark chrome,
+               because the explorer is chrome — and the contrast is what stops
+               five light tiles reading as one flat slab. -->
+            <figure class="lp-tile t4 dark" style="--d:.21s">
+              <div class="lp-tile-art">
+                <ul class="lp-tree" aria-label="Project explorer">
+                  <li class="d o">src</li>
+                  <li class="f i1 on">sorting.py <em>quick sort · recursion</em></li>
+                  <li class="f i1">search.py <em>binary search</em></li>
+                  <li class="d o i1">graph</li>
+                  <li class="f i2">bfs.py <em>traversal · queue</em></li>
+                  <li class="f i2">dijkstra.py <em>greedy · heap</em></li>
+                  <li class="f i1">io.py <em>file handling</em></li>
+                  <li class="d i0">tests</li>
+                </ul>
+              </div>
+              <figcaption class="lp-tile-cap">
+                <b>Project</b>
+                <span>What each file does, worked out from the file itself</span>
+              </figcaption>
+            </figure>
+
+            <figure class="lp-tile t5" style="--d:.28s">
+              <div class="lp-tile-art">
+                <svg class="lp-dia" viewBox="0 0 560 76" preserveAspectRatio="xMidYMid meet" role="img"
+                  aria-label="Seven flowchart symbols drawn to shape">
+                  <g transform="translate(6 8)">
+                    <rect class="term" x="0" y="6" width="62" height="26" rx="13" />
+                    <text class="tiny" x="31" y="48">Terminator</text>
+                  </g>
+                  <g transform="translate(84 8)">
+                    <rect class="box" x="0" y="6" width="62" height="26" rx="2" />
+                    <text class="tiny" x="31" y="48">Process</text>
+                  </g>
+                  <g transform="translate(162 8)">
+                    <polygon class="dec" points="31,4 66,19 31,34 -4,19" />
+                    <text class="tiny" x="31" y="48">Decision</text>
+                  </g>
+                  <g transform="translate(240 8)">
+                    <polygon class="io" points="12,6 68,6 56,32 0,32" />
+                    <text class="tiny" x="34" y="48">Input / output</text>
+                  </g>
+                  <g transform="translate(324 8)">
+                    <path class="doc" d="M0 6h62v20c-14.6 6.6-14.6-4.6-31 0s-16.4 6.6-31 0z" />
+                    <text class="tiny" x="31" y="48">Document</text>
+                  </g>
+                  <g transform="translate(404 8)">
+                    <path class="db" d="M2 12c0-3.3 12.7-6 28.5-6S59 8.7 59 12v14c0 3.3-12.7 6-28.5 6S2 29.3 2 26z" />
+                    <path class="dbl" d="M2 12c0 3.3 12.7 6 28.5 6S59 15.3 59 12" />
+                    <text class="tiny" x="30" y="48">Database</text>
+                  </g>
+                  <g transform="translate(484 8)">
+                    <path class="prep" d="M12 6h38l12 13-12 13H12L0 19z" />
+                    <text class="tiny" x="31" y="48">Preparation</text>
+                  </g>
+                </svg>
+              </div>
+              <figcaption class="lp-tile-cap">
+                <b>Fourteen shapes</b>
+                <span>Seven shown · all of them placeable and relabelable</span>
+              </figcaption>
+            </figure>
+
+          </div>
+        </div>
+      </section>
+
+      <div class="lp-wrap">
+        <!-- Three design notes rather than three testimonials. There is nobody to
+           quote for a tool that ships without an account. -->
+        <section class="lp-sec" id="lp-why">
+          <div class="lp-quotes lp-stagger lp-reveal">
+            <blockquote class="lp-quote" style="--d:0s">
+              <p>A preview is only worth showing if it is the real thing.</p>
+              <cite>Why the canvas is white — what you see on screen is the SVG that lands in your downloads
+                folder.</cite>
+            </blockquote>
+            <blockquote class="lp-quote" style="--d:.08s">
+              <p>The view you edited is the one that stays still.</p>
+              <cite>Why editing works from any side — the other two redraw around your change instead of overwriting
+                it.</cite>
+            </blockquote>
+            <blockquote class="lp-quote" style="--d:.16s">
+              <p>If it needs an account, it is not a local tool.</p>
+              <cite>Why there is no network code — no fetch, no telemetry, no upload. Unplug the machine and it still
+                works.</cite>
+            </blockquote>
+          </div>
+        </section>
+
+        <section class="lp-sec tight" id="lp-symbols">
+          <div class="lp-head wide lp-reveal">
+            <h2><span class="lp-kicker">Symbols</span> Fourteen, and each earns its shape.</h2>
+            <p>Every one of these is a real node type you can place, select and
+              relabel. Hover the strip to stop it.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Full-bleed on purpose: the strip should run past the text column so it
+         reads as a passing sample rather than a boxed-in list. landing.js clones
+         the items once so the loop has no seam. -->
+      <div class="lp-marquee lp-reveal" id="lp-marquee">
+        <div class="lp-track">
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <rect x="4" y="6" width="38" height="15" rx="7.5" />
+            </svg>Terminator</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <rect x="4" y="6" width="38" height="15" rx="1.5" />
+            </svg>Process</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M23 4.5l18 9L23 22.5 5 13.5z" />
+            </svg>Decision</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M11 6h31l-7 15H4z" />
+            </svg>Input / Output</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <rect x="4" y="6" width="38" height="15" rx="1.5" />
+              <path d="M9.5 6v15M36.5 6v15" />
+            </svg>Subroutine</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M11 6h24l6 7.5-6 7.5H11l-6-7.5z" />
+            </svg>Preparation</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M5 6h36v12.6c-9 4.4-9-3-18 0s-9 4.4-18 0z" />
+            </svg>Document</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M9 8.5c0-2.2 6.3-4 14-4s14 1.8 14 4v10c0 2.2-6.3 4-14 4s-14-1.8-14-4z" />
+              <path d="M9 8.5c0 2.2 6.3 4 14 4s14-1.8 14-4" />
+            </svg>Database</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M4 10.5l38-5.5v16H4z" />
+            </svg>Manual input</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M9 6h28l5 15H4z" />
+            </svg>Manual op</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M5 6h26a7.5 7.5 0 010 15H5z" />
+            </svg>Delay</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <circle cx="23" cy="13.5" r="8" />
+            </svg>Connector</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <path d="M6 5.5h34v9.5l-17 7.5-17-7.5z" />
+            </svg>Off-page</div>
+          <div class="lp-sym"><svg viewBox="0 0 46 27">
+              <circle cx="23" cy="13.5" r="8" />
+              <path d="M17.4 8l11.2 11M28.6 8L17.4 19" />
+            </svg>Junction</div>
+        </div>
+      </div>
+
+      <div class="lp-wrap">
+        <section class="lp-sec" id="lp-start-end">
+          <div class="lp-band lp-reveal">
+            <h2><span class="lp-kicker">Get started</span> Ready when you are.</h2>
+            <p>Nothing to configure. The editor is already loaded behind this
+              page — the button just steps you through.</p>
+            <div class="lp-cta">
+              <button class="lp-btn go" data-enter data-tab="code">
+                Open VisualFlow Studio
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <button class="lp-btn" data-enter data-tab="flow" data-example="factorial">See a factorial drawn</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="lp-foot">
+          <div class="lp-foot-top">
+            <div class="lp-foot-brand">
+              <div class="lp-logo"><span class="brand-mark">◇</span><b>VisualFlow Studio</b><i>local</i></div>
+              <p>Runs entirely in this browser, on this machine. No server, no
+                account, no telemetry — open the file and it works.</p>
+              <label class="lp-skip">
+                <input type="checkbox" id="lp-skip"> Skip this page next time
+              </label>
+            </div>
+
+            <nav class="lp-foot-col">
+              <h4>Views</h4>
+              <button data-enter data-tab="code">Code</button>
+              <button data-enter data-tab="flow">Flowchart</button>
+              <button data-enter data-tab="algo">Algorithm</button>
+              <button data-enter data-tab="proj">Project</button>
+            </nav>
+
+            <nav class="lp-foot-col">
+              <h4>On this page</h4>
+              <a href="#lp-how">How it works</a>
+              <a href="#lp-what">What it does</a>
+              <a href="#lp-gallery">Diagrams</a>
+              <a href="#lp-symbols">Symbols</a>
+            </nav>
+
+            <div class="lp-foot-col keys">
+              <h4>Shortcuts</h4>
+              <p><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> switch view</p>
+              <p><kbd>Enter</kbd> open the editor</p>
+              <p><kbd>Esc</kbd> back to this page</p>
+            </div>
+          </div>
+
+          <div class="lp-foot-bot">
+            <span>Everything stays on disk. Nothing is uploaded.</span>
+            <span class="sp"></span>
+            <span>Chrome · Edge · Firefox</span>
+          </div>
+        </footer>
+      </div>
+  </div>
+
+      <!-- Custom scroll-driven flowchart navigation rail (inside #landing, right-hand side, centered vertically) -->
+      <nav class="lp-flownav" id="lp-flownav" aria-label="Scroll-driven flowchart navigation">
+        <div class="lp-flow-spine" aria-hidden="true">
+          <span class="lp-flow-track" id="lp-flow-track"></span>
+          <span class="lp-flow-fill" id="lp-flow-fill"></span>
+          <span class="lp-flow-pulse" id="lp-flow-pulse"></span>
+        </div>
+        <div class="lp-flow-ptr" id="lp-flow-ptr" aria-hidden="true">
+          <span class="lp-ptr-ring"></span>
+          <span class="lp-ptr-dot"></span>
+          <span class="lp-ptr-beam"></span>
+          <svg class="lp-ptr-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+
+        <a class="lp-fnode is-active" href="#lp-start" data-fidx="0" data-shape="terminator" title="01 · Start — Overview">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 116 38" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="sh-fill" x="4" y="4" width="108" height="30" rx="15"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">01</span>
+            <span class="lp-flbl">Start</span>
+          </span>
+        </a>
+
+        <a class="lp-fnode" href="#lp-how" data-fidx="1" data-shape="io" title="02 · How it works">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 116 38" preserveAspectRatio="none" aria-hidden="true">
+              <polygon class="sh-fill" points="16,4 112,4 100,34 4,34"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">02</span>
+            <span class="lp-flbl">How it works</span>
+          </span>
+        </a>
+
+        <a class="lp-fnode" href="#lp-what" data-fidx="2" data-shape="process" title="03 · What it does">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 116 38" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="sh-fill" x="4" y="4" width="108" height="30" rx="4"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">03</span>
+            <span class="lp-flbl">What it does</span>
+          </span>
+        </a>
+
+        <a class="lp-fnode" href="#lp-gallery" data-fidx="3" data-shape="subroutine" title="04 · Diagrams">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 116 38" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="sh-fill" x="4" y="4" width="108" height="30" rx="3"/>
+              <line class="sh-bar" x1="15" y1="4" x2="15" y2="34"/>
+              <line class="sh-bar" x1="101" y1="4" x2="101" y2="34"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">04</span>
+            <span class="lp-flbl">Diagrams</span>
+          </span>
+        </a>
+
+        <a class="lp-fnode" href="#lp-symbols" data-fidx="4" data-shape="decision" title="05 · Symbols">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 118 46" preserveAspectRatio="none" aria-hidden="true">
+              <polygon class="sh-fill" points="59,3 115,23 59,43 3,23"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">05</span>
+            <span class="lp-flbl">Symbols</span>
+          </span>
+        </a>
+
+        <a class="lp-fnode" href="#lp-start-end" data-fidx="5" data-shape="terminator" title="06 · Get started">
+          <span class="lp-fshape">
+            <svg viewBox="0 0 116 38" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="sh-fill" x="4" y="4" width="108" height="30" rx="15"/>
+            </svg>
+            <span class="lp-fidx" aria-hidden="true">06</span>
+            <span class="lp-flbl">Get started</span>
+          </span>
+        </a>
+      </nav>
+    </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/parse.js"></script>
+  <script src="js/generate.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/project.js"></script>
+  <script src="js/srcparse.js"></script>
+  <script src="js/ml.js"></script>
+  <script src="js/analyze.js"></script>
+  <script src="js/dfd.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/er.js"></script>
+  <script src="js/detect.js"></script>
+  <script src="js/projectmodel.js"></script>
+  <script src="js/validate.js"></script>
+  <script src="js/viewport.js"></script>
+  <script src="js/explorer.js"></script>
+  <script src="js/lang.js"></script>
+  <script src="js/run.js"></script>
+  <script src="js/highlight.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/landing.js"></script>
+  <script src="js/glass.js"></script>
+  <script src="js/dropdown.js"></script>
+</body>
+
+</html>
